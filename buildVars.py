@@ -1,0 +1,42 @@
+# -*- coding: UTF-8 -*-
+
+# Build customizations
+# Change this file instead of sconstruct or manifest files, whenever possible.
+
+
+def _(arg):
+	return arg
+
+
+addon_info = {
+	# add-on Name/identifier, internal for NVDA
+	"addon_name": "OpenCodeDesktopNVDA",
+	# Translators: Summary for this add-on
+	"addon_summary": _("OpenCode Desktop NVDA"),
+	# Translators: Long description to be shown for this add-on on add-on information from add-ons manager
+	"addon_description": _(
+		"""Accessibility improvements for the OpenCode Desktop Rune UI.
+Fixes NVDA Mouse Echo over message text and adds Tab navigation through message blocks and controls."""
+	),
+	# Translators: Changelog shown for this add-on in the add-on store.
+	"addon_changelog": _(
+		"""0.1.0: Initial release. Mouse Echo over message text and Tab navigation through messages in the unpatched OpenCode Desktop Rune UI."""
+	),
+	"addon_version": "0.1.0",
+	"addon_author": "Stefan Lohmaier <stefan@slohmaier.de>",
+	"addon_url": "https://github.com/slohmaier/OpenCodeDesktopNVDA",
+	"addon_docFileName": "readme.html",
+	"addon_minimumNVDAVersion": "2026.3.0",
+	"addon_lastTestedNVDAVersion": "2026.3.2",
+	"addon_updateChannel": None,
+}
+
+pythonSources = ["addon/appModules/opencode-desktop/*.py"]
+
+i18nSources = pythonSources + ["buildVars.py"]
+
+excludedFiles = ["appModules/opencode-desktop/__pycache__"]
+
+baseLanguage = "en"
+
+markdownExtensions = []

@@ -1,0 +1,68 @@
+# OpenCode Desktop NVDA
+
+An NVDA app-module add-on that makes the unpatched OpenCode Desktop Rune UI
+usable with a screen reader and Mouse Echo.
+
+OpenCode Desktop 2.6.x is a native Rune window, not a web page. Rune exposes a
+UIA tree with the timeline, message text and controls, but two gaps prevent
+NVDA from using it comfortably:
+
+- UIA `ElementFromPoint` over message text returns an unnamed overlay group
+  (`knobs-layer` in 2.6.4, `overlay-target-popovers` in 2.6.6), and the
+  TextPattern `RangeFromPoint` returns an empty range. NVDA Mouse Echo
+  therefore gets no message text and stays silent.
+- Message text blocks are not keyboard focusable, so Tab never reaches them.
+
+The add-on is an app module for `opencode-desktop`. It changes nothing in the
+OpenCode installation and needs no OpenCode plugin.
+
+## Features
+
+- Mouse Echo: moving the mouse over message text reads the text under the
+  pointer. The add-on resolves the cursor point against the named elements of
+  the Rune window's UIA tree using their bounding rectangles and speaks the
+  text through NVDA Mouse Echo. The configured mouse text unit paragraph,
+  line, word or character is respected; paragraph is exact, the finer units
+  are estimated from the line rectangles because RangeFromPoint is broken.
+- Tab navigation: Tab and Shift+Tab cycle through the visible named controls
+  and timeline message blocks in UIA tree order. Focusable controls get real
+  UIA focus so Enter and Space keep working; message blocks receive NVDA
+  virtual focus and are read aloud. Visible scroll item support is used to
+  bring blocks into view where Rune allows it. Menus and dialogs keep native
+  Tab handling.
+- No settings and no OpenCode patch are needed; the app module activates for
+  the OpenCode Desktop process.
+
+## Usage
+
+Start OpenCode Desktop 2.6.x with NVDA running. Move the mouse over a message
+to hear it, or press Tab and Shift+Tab to move through the message blocks and
+controls.
+
+## Building
+
+Requirements:
+
+- SCons
+- Python's `markdown` module in the interpreter that runs SCons
+- gettext tools (`xgettext`, `msgfmt`); `msgfmt.exe` and `xgettext.exe` are
+  bundled in the repository root for Windows
+
+Commands:
+
+```
+scons            # build the .nvda-addon package
+scons install    # build and install into the current user's NVDA
+scons pot        # regenerate the translation template
+scons updatePo   # merge the template into existing translations
+python -m pytest tests -q
+```
+
+## Limitations
+
+- The add-on follows the current Rune UIA tree (2.6.4 and 2.6.6 probed). A
+  future OpenCode refactor may need updated UIA names or roles.
+- Line, word and character Mouse Echo resolution is approximate because Rune
+  does not implement TextPattern RangeFromPoint.
+- Virtual Tab navigation covers visible named elements; it depends on the
+  UIA tree exposing them and skips unnamed or offscreen elements.

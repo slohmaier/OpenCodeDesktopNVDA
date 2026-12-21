@@ -1,0 +1,77 @@
+# AGENTS.md - OpenCode Desktop NVDA
+
+NVDA app-module add-on that improves accessibility of the OpenCode Desktop
+Rune UI. It must work with the unpatched OpenCode UI.
+
+## Build and test
+
+```
+scons            # package .nvda-addon
+scons install    # build and install into %APPDATA%\nvda\addons
+scons pot        # regenerate translation template
+scons updatePo   # merge template into all .po files
+python -m pytest tests -q
+flake8 addon/appModules/opencode-desktop buildVars.py
+```
+
+`xgettext.exe` and `msgfmt.exe` are committed in the repository root because
+they are not on PATH on the development machine. The SCons interpreter needs
+Python's `markdown` module for the readme HTML.
+
+After installing or changing the add-on, restart NVDA or reload global plugins
+with NVDA+Control+F3 once the add-on is loaded.
+
+## Layout
+
+- `addon/appModules/opencode-desktop/__init__.py` - app module for
+  `opencode-desktop.exe`: overlay class, UIA tree query, Mouse Echo handling
+  and virtual Tab navigation scripts.
+- `addon/appModules/opencode-desktop/geometry.py` - pure point-to-rectangle
+  selection and mouse text extraction, no NVDA imports, covered by tests.
+- `addon/appModules/opencode-desktop/navigation.py` - pure target building and
+  Tab index helpers for message blocks and controls, covered by tests.
+- `tests/` - pytest unit tests for the pure modules.
+- `addon/locale/<lang>/LC_MESSAGES/nvda.po` - translations, tracked in git.
+- `buildVars.py` - add-on metadata and the list of source files.
+- Generated and git-ignored: `.mo`, `.html`, generated `.ini`, `.nvda-addon`,
+  `addon/doc/en/`.
+
+## Conventions
+
+- Tabs for indentation, maximum line length 110 (see `flake8.ini`).
+- All user-facing strings in `_()` with a `Translators:` comment above.
+- Base language English; German is maintained as the author's language.
+- Update `TASKS.md` and the docs with every change.
+- No settings dialog is planned unless a real user need appears; the add-on
+  must work out of the box for the unpatched OpenCode Desktop UI.
+
+## Release and external actions policy
+
+- Repository creation, pushes, GitHub releases, release notes, issues, pull
+  requests and any other posting are done personally by the maintainer.
+- Never use the GitHub API, `gh`, `git push` or any other external service/API
+  for repository, release or issue actions. Create and edit files locally only.
+- Never contact NV Access or NVDA maintainers, never open PRs/issues/tickets and
+  never send mails for the NVDA Add-on Store or anything else.
+- Never submit the add-on to the NVDA Add-on Store and never update store
+  listings; submission and store updates are done personally by the maintainer.
+
+## Known constraints
+
+- Target executable is `opencode-desktop.exe` (`opencode-desktop` on macOS/Linux);
+  the window class is `RuneWindow`. The app module must not depend on our
+  desktop plugin or on any OpenCode patches.
+- Rune's UIA provider returns generic unnamed groups such as `knobs-layer`
+  (2.6.4) or `overlay-target-popovers` (2.6.6) from UIA `ElementFromPoint`,
+  even though named Text elements exist in the UIA tree with valid bounding
+  rectangles. NVDA Mouse Echo therefore receives an unnamed group.
+- Rune's UIA TextPattern supports `DocumentRange.GetText` and
+  `GetBoundingRectangles`, but `RangeFromPoint` returns an empty range.
+  Mouse Echo text must be derived from the element name and line rectangles.
+- Message text elements are not keyboard focusable (`IsKeyboardFocusable`
+  false). Tab navigation is virtual: Tab/Shift+Tab move through the visible
+  named controls and timeline text blocks in UIA tree order, using real UIA
+  focus for focusable controls and `api.setFocusObject` plus speech for text
+  blocks. Menus and dialogs keep native Tab handling.
+- The contract is the unpatched Rune UIA tree; changes in a future OpenCode
+  version may require updating the UIA names or roles after probing again.

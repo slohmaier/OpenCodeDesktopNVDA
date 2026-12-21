@@ -1,0 +1,38 @@
+# German translation for the OpenCode Desktop NVDA add-on.
+# Copyright (C) 2026 Stefan Lohmaier
+# This file is distributed under the same license as the add-on.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenCodeDesktopNVDA 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 13:30+0100\n"
+"PO-Revision-Date: 2026-12-21 13:30+0100\n"
+"Last-Translator: Stefan Lohmaier <stefan@slohmaier.de>\n"
+"Language-Team: German <de@li.org>\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Translators: Summary for this add-on
+#: buildVars.py:15
+msgid "OpenCode Desktop NVDA"
+msgstr "OpenCode Desktop NVDA"
+
+#. Translators: Long description to be shown for this add-on on add-on information from add-ons manager
+#: buildVars.py:19
+msgid ""
+"Accessibility improvements for the OpenCode Desktop Rune UI.\n"
+"Fixes NVDA Mouse Echo over message text and adds Tab navigation through message blocks and controls."
+msgstr ""
+"Barrierefreiheitsverbesserungen für die Rune-Oberfläche von OpenCode Desktop.\n"
+"Behebt NVDA-Mausecho über Nachrichtentext und ergänzt die Tab-Navigation durch Nachrichtenblöcke und Steuerelemente."
+
+#. Translators: Changelog shown for this add-on in the add-on store.
+#: buildVars.py:24
+msgid ""
+"0.1.0: Initial release. Mouse Echo over message text and Tab navigation through messages in the unpatched OpenCode Desktop Rune UI."
+msgstr ""
+"0.1.0: Erste Version. Mausecho über Nachrichtentext und Tab-Navigation durch Nachrichten in der ungepatchten Rune-Oberfläche von OpenCode Desktop."

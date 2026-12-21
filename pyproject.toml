@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools~=80.9", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OpenCodeDesktopNVDA"
+dynamic = ["version"]
+description = "NVDA app module that makes the OpenCode Desktop Rune UI accessible"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+build = [
+	"scons==4.10.1",
+	"Markdown==3.10",
+]
