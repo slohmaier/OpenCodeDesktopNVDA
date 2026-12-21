@@ -20,7 +20,7 @@ Fixes NVDA Mouse Echo over message text, adds Tab and Shift+Tab navigation in se
 	),
 	# Translators: Changelog shown for this add-on in the add-on store.
 	"addon_changelog": _(
-		"""0.2.0: App module moved to the unique module name opencodeDesktopAccessAppModule and mapped to opencode-desktop by a small global plugin, so this add-on takes precedence when both it and OpenCode NVDA are installed.
+		"""0.2.0: App module moved to the unique module name opencodeDesktopAccessAppModule and mapped to opencode-desktop by a small global plugin, so this add-on takes precedence when both it and OpenCode NVDA are installed. The global plugin also refreshes a stale base app module when OpenCode Desktop is already focused at NVDA startup.
 0.1.0: Initial release. Mouse Echo over message text; Tab and Shift+Tab navigation in session, start/home and settings views; m and Shift+m for complete messages; e to focus the entry field. Tested with OpenCode Desktop 2.6.4 (2.6.6 UIA probed)."""
 	),
 	"addon_version": "0.2.0",

@@ -31,7 +31,9 @@ and blocks automation.
 
 - `addon/globalPlugins/opencodeDesktopAccess/__init__.py` - global plugin that
   maps the `opencode-desktop` executable to the unique
-  `opencodeDesktopAccessAppModule` app module and unregisters it on terminate.
+  `opencodeDesktopAccessAppModule` app module, refreshes a stale base app
+  module if one was cached before the alias was registered at startup, and
+  unregisters the alias on terminate.
 - `addon/appModules/opencodeDesktopAccessAppModule/__init__.py` - app module
   for OpenCode Desktop: overlay class, UIA tree query, Mouse Echo handling and
   virtual Tab navigation scripts.

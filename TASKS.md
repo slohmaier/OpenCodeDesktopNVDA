@@ -2,6 +2,16 @@
 
 ## Done
 
+- 2026-12-21: Fixed Mouse Echo startup race: when OpenCode Desktop is
+  running/focused as NVDA starts, the base app module can be cached before the
+  global plugin registers the executable alias, or no app module is attached
+  yet. The global plugin now checks running `opencode-desktop` processes after
+  250 ms, calls `appModuleHandler.reloadAppModules()` when a stale app module
+  is cached, or attaches `opencodeDesktopAccessAppModule` to the running
+  process if no app module is cached. Verified with OpenCode Desktop focused
+  before NVDA start: log showed "refreshing stale app module", app module
+  loaded and Mouse Echo resolved text under the pointer.
+
 - 2026-12-21: Renamed the repository on GitHub to
   `https://github.com/slohmaier/OpenCodeDesktopNVDA` and restored the add-on
   identity to `OpenCodeDesktopNVDA` / "OpenCode Desktop NVDA" at version 0.2.0.
@@ -38,9 +48,13 @@
   "executable alias registered" and
   `external:appModules.opencodeDesktopAccessAppModule.AppModule.__init__` with
   "app module loaded". 25 unit tests pass; package
-  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` built with `scons`, 14111 bytes,
-  SHA256 `61dad855f3b9dd6d9ff702448a6d43799a86dd06fdb0ff902561fb300279a1f9`;
-  flake8 is not installed on the development machine.
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` built with `scons`, 14674 bytes,
+  SHA256 `a9e5946196246d278f79b5a211c369e29a1b14e75ecad74e8242a0f5177f733b`;
+  flake8 is not installed on the development machine. Startup race fixed and
+  verified 2026-12-21: OpenCode Desktop focused before NVDA start; log shows
+  "refreshing stale app module", `opencodeDesktopAccessAppModule` loaded and
+  Mouse Echo logged `first mouse text resolved: Session` without a manual
+  reload.
 
 - 2026-12-21: NVDA 2026.3.2 restarted cleanly (quit with
   `nvda_noUIAccess.exe --quit`, start normal NVDA via the Start Menu shortcut)
