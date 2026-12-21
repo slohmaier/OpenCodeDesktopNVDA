@@ -1,7 +1,8 @@
-# AGENTS.md - OpenCode Desktop NVDA
+# AGENTS.md - Rune OpenCode Desktop Access
 
-NVDA app-module add-on that improves accessibility of the OpenCode Desktop
-Rune UI. It must work with the unpatched OpenCode UI.
+NVDA app-module add-on (add-on ID `runeOpenCodeDesktopAccess`) that improves
+accessibility of the OpenCode Desktop Rune UI. It must work with the unpatched
+OpenCode UI.
 
 ## Build and test
 
@@ -11,7 +12,7 @@ scons install    # build and install into %APPDATA%\nvda\addons
 scons pot        # regenerate translation template
 scons updatePo   # merge template into all .po files
 python -m pytest tests -q
-flake8 addon/appModules/opencode-desktop buildVars.py
+flake8 addon/appModules/runeOpenCodeAppModule addon/globalPlugins buildVars.py
 ```
 
 `xgettext.exe` and `msgfmt.exe` are committed in the repository root because
@@ -28,13 +29,17 @@ and blocks automation.
 
 ## Layout
 
-- `addon/appModules/opencode-desktop/__init__.py` - app module for
-  `opencode-desktop.exe`: overlay class, UIA tree query, Mouse Echo handling
-  and virtual Tab navigation scripts.
-- `addon/appModules/opencode-desktop/geometry.py` - pure point-to-rectangle
-  selection and mouse text extraction, no NVDA imports, covered by tests.
-- `addon/appModules/opencode-desktop/navigation.py` - pure target building and
-  Tab index helpers for message blocks and controls, covered by tests.
+- `addon/globalPlugins/runeOpenCodeDesktopAccess/__init__.py` - global plugin
+  that maps the `opencode-desktop` executable to the unique
+  `runeOpenCodeAppModule` app module and unregisters it on terminate.
+- `addon/appModules/runeOpenCodeAppModule/__init__.py` - app module for
+  OpenCode Desktop: overlay class, UIA tree query, Mouse Echo handling and
+  virtual Tab navigation scripts.
+- `addon/appModules/runeOpenCodeAppModule/geometry.py` - pure
+  point-to-rectangle selection and mouse text extraction, no NVDA imports,
+  covered by tests.
+- `addon/appModules/runeOpenCodeAppModule/navigation.py` - pure target building
+  and Tab index helpers for message blocks and controls, covered by tests.
 - `tests/` - pytest unit tests for the pure modules.
 - `submission/` - NVDA Add-on Store submission policy and per-release packets
   (form values, release URL, SHA256 checksum).
@@ -72,6 +77,13 @@ and blocks automation.
 - Target executable is `opencode-desktop.exe` (`opencode-desktop` on macOS/Linux);
   the window class is `RuneWindow`. The app module must not depend on our
   desktop plugin or on any OpenCode patches.
+- The app module is named `runeOpenCodeAppModule`, not `opencode-desktop`, to
+  avoid the module-name collision with the OpenCode NVDA add-on. The global
+  plugin registers the executable alias with
+  `appModuleHandler.registerExecutableWithAppModule`; keep both names unique.
+- NVDA loads one app module per process. If OpenCode NVDA is installed too, the
+  registered alias makes this add-on take precedence; both cannot be active
+  together.
 - Rune's UIA provider returns generic unnamed groups such as `knobs-layer`
   (2.6.4) or `overlay-target-popovers` (2.6.6) from UIA `ElementFromPoint`,
   even though named Text elements exist in the UIA tree with valid bounding

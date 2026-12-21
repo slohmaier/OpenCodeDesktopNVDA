@@ -162,10 +162,10 @@ def _fetch_items(window_handle):
 
 	UIAHandler.handler.MTAThreadQueue.put_nowait(worker)
 	if not done.wait(QUERY_TIMEOUT):
-		log.debug("OpenCodeDesktopNVDA: UIA tree query timed out")
+		log.debug("RuneOpenCodeDesktopAccess: UIA tree query timed out")
 		return []
 	if result.get("error"):
-		log.debugWarning("OpenCodeDesktopNVDA: UIA tree query failed: %s", result["error"])
+		log.debugWarning("RuneOpenCodeDesktopAccess: UIA tree query failed: %s", result["error"])
 		return []
 	return result.get("items", [])
 
@@ -300,7 +300,7 @@ def _focus_target(target, window_handle):
 	try:
 		obj = UIAObject(windowHandle=window_handle, UIAElement=element)
 	except Exception:
-		log.debugWarning("OpenCodeDesktopNVDA: could not create target object", exc_info=True)
+		log.debugWarning("RuneOpenCodeDesktopAccess: could not create target object", exc_info=True)
 		return
 	_scroll_into_view(obj, target)
 	if target["kind"] == "text":
@@ -308,17 +308,17 @@ def _focus_target(target, window_handle):
 			api.setFocusObject(obj)
 			api.setNavigatorObject(obj, isFocus=True)
 		except Exception:
-			log.debugWarning("OpenCodeDesktopNVDA: could not set virtual focus", exc_info=True)
+			log.debugWarning("RuneOpenCodeDesktopAccess: could not set virtual focus", exc_info=True)
 		try:
 			speech.cancelSpeech()
 			speech.speakText(target["name"].strip())
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: could not speak text target")
+			log.exception("RuneOpenCodeDesktopAccess: could not speak text target")
 		return
 	try:
 		obj.setFocus()
 	except Exception:
-		log.debugWarning("OpenCodeDesktopNVDA: UIA setFocus failed", exc_info=True)
+		log.debugWarning("RuneOpenCodeDesktopAccess: UIA setFocus failed", exc_info=True)
 		try:
 			api.setFocusObject(obj)
 			obj.reportFocus()
@@ -333,19 +333,19 @@ def _focus_message(target, window_handle):
 		obj = RuneMessageObject(windowHandle=window_handle, UIAElement=element)
 		obj._opencodeMessageText = target["name"]
 	except Exception:
-		log.debugWarning("OpenCodeDesktopNVDA: could not create message object", exc_info=True)
+		log.debugWarning("RuneOpenCodeDesktopAccess: could not create message object", exc_info=True)
 		return
 	_scroll_into_view(obj, target)
 	try:
 		api.setFocusObject(obj)
 		api.setNavigatorObject(obj, isFocus=True)
 	except Exception:
-		log.debugWarning("OpenCodeDesktopNVDA: could not set message focus", exc_info=True)
+		log.debugWarning("RuneOpenCodeDesktopAccess: could not set message focus", exc_info=True)
 	try:
 		speech.cancelSpeech()
 		speech.speakText(target["name"])
 	except Exception:
-		log.exception("OpenCodeDesktopNVDA: could not speak message target")
+		log.exception("RuneOpenCodeDesktopAccess: could not speak message target")
 
 
 class RuneWindowObject(UIAObject):
@@ -356,7 +356,7 @@ class RuneWindowObject(UIAObject):
 				return None
 			return UIAObject(windowHandle=self.windowHandle, UIAElement=element)
 		except Exception:
-			log.debugWarning("OpenCodeDesktopNVDA: redirect failed", exc_info=True)
+			log.debugWarning("RuneOpenCodeDesktopAccess: redirect failed", exc_info=True)
 			return None
 
 	def event_mouseMove(self, x, y):
@@ -390,12 +390,12 @@ class RuneWindowObject(UIAObject):
 			self._opencodeLastMouseText = text
 			if not _firstResolutionLogged:
 				_firstResolutionLogged = True
-				log.info("OpenCodeDesktopNVDA: first mouse text resolved: %s", text[:80])
+				log.info("RuneOpenCodeDesktopAccess: first mouse text resolved: %s", text[:80])
 			if not speech_was_canceled:
 				speech.cancelSpeech()
 			speech.speakText(text)
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: mouse echo failed")
+			log.exception("RuneOpenCodeDesktopAccess: mouse echo failed")
 
 
 class AppModule(appModuleHandler.AppModule):
@@ -416,7 +416,7 @@ class AppModule(appModuleHandler.AppModule):
 		self._firstTabLogged = False
 		self._firstMessageLogged = False
 		self._firstEntryLogged = False
-		log.info("OpenCodeDesktopNVDA: app module loaded")
+		log.info("RuneOpenCodeDesktopAccess: app module loaded")
 
 	def chooseNVDAObjectOverlayClasses(self, obj, clsList):
 		try:
@@ -424,7 +424,7 @@ class AppModule(appModuleHandler.AppModule):
 				if RuneWindowObject not in clsList:
 					clsList.insert(0, RuneWindowObject)
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: overlay selection failed")
+			log.exception("RuneOpenCodeDesktopAccess: overlay selection failed")
 
 	def script_nextTabStop(self, gesture):
 		self.moveTabStop(1, gesture)
@@ -476,10 +476,10 @@ class AppModule(appModuleHandler.AppModule):
 			self._messageIndex = next_index
 			if not self._firstMessageLogged:
 				self._firstMessageLogged = True
-				log.info("OpenCodeDesktopNVDA: first complete message target: %s", target["name"][:80])
+				log.info("RuneOpenCodeDesktopAccess: first complete message target: %s", target["name"][:80])
 			_focus_message(target, window_handle)
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: message navigation failed")
+			log.exception("RuneOpenCodeDesktopAccess: message navigation failed")
 
 	def focusEntryField(self, gesture):
 		try:
@@ -502,10 +502,10 @@ class AppModule(appModuleHandler.AppModule):
 				return
 			if not self._firstEntryLogged:
 				self._firstEntryLogged = True
-				log.info("OpenCodeDesktopNVDA: entry field target: %s", target["name"])
+				log.info("RuneOpenCodeDesktopAccess: entry field target: %s", target["name"])
 			_focus_target(target, window_handle)
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: entry field focus failed")
+			log.exception("RuneOpenCodeDesktopAccess: entry field focus failed")
 
 	def moveTabStop(self, direction, gesture):
 		try:
@@ -534,13 +534,13 @@ class AppModule(appModuleHandler.AppModule):
 			if not self._firstTabLogged:
 				self._firstTabLogged = True
 				log.info(
-					"OpenCodeDesktopNVDA: first Tab target: %s (%s)",
+					"RuneOpenCodeDesktopAccess: first Tab target: %s (%s)",
 					target["kind"],
 					target["name"][:80],
 				)
 			_focus_target(target, window_handle)
 		except Exception:
-			log.exception("OpenCodeDesktopNVDA: tab navigation failed")
+			log.exception("RuneOpenCodeDesktopAccess: tab navigation failed")
 			try:
 				gesture.send()
 			except Exception:

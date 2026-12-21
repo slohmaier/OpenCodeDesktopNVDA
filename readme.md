@@ -1,8 +1,12 @@
-# OpenCode Desktop NVDA
+# Rune OpenCode Desktop Access
 
 An NVDA app-module add-on that makes the unpatched OpenCode Desktop 2.6.x Rune
 UI usable with a screen reader and Mouse Echo. Tested with OpenCode Desktop
 2.6.4; the 2.6.6 UIA layout was probed.
+
+The add-on ID is `runeOpenCodeDesktopAccess`. Version 0.2.0 renamed the add-on
+from OpenCode Desktop NVDA / OpenCodeDesktopNVDA to avoid a similar-name
+collision with the separate OpenCode NVDA add-on in the NVDA Add-on Store.
 
 OpenCode Desktop 2.6.x is a native Rune window, not a web page. Rune exposes a
 UIA tree with the timeline, message text and controls, but two gaps prevent
@@ -14,8 +18,14 @@ NVDA from using it comfortably:
   therefore gets no message text and stays silent.
 - Message text blocks are not keyboard focusable, so Tab never reaches them.
 
-The add-on is an app module for `opencode-desktop`. It changes nothing in the
-OpenCode installation and needs no OpenCode plugin.
+The add-on maps the OpenCode Desktop process (`opencode-desktop`) to a unique
+app module (`runeOpenCodeAppModule`) with a small global plugin alias. It
+changes nothing in the OpenCode installation and needs no OpenCode plugin.
+
+The separate OpenCode NVDA add-on also targets OpenCode Desktop. NVDA loads
+only one app module per process, so both add-ons cannot control OpenCode at the
+same time. Because this add-on registers the executable alias, it takes
+precedence when both are installed; disable or remove one of them.
 
 ## Features
 
@@ -55,11 +65,17 @@ views), and `e` to focus the entry field of the current view.
 
 ## Releases
 
-Release 0.1.0 is available as a `.nvda-addon` asset on GitHub:
-https://github.com/slohmaier/OpenCodeDesktopNVDA/releases/tag/v0.1.0
+The repository is https://github.com/slohmaier/RuneOpenCodeDesktopAccess.
+Release 0.2.0 is prepared for `runeOpenCodeDesktopAccess-0.2.0.nvda-addon` on
+GitHub:
+https://github.com/slohmaier/RuneOpenCodeDesktopAccess/releases/tag/v0.2.0
+The maintainer publishes the release and submits the Add-on Store packet in
+`submission/0.2.0.md` personally.
 
-NVDA Add-on Store submission is prepared in `submission/0.1.0.md` and is
-submitted personally by the maintainer.
+Release 0.1.0 was published as `OpenCodeDesktopNVDA-0.1.0.nvda-addon` in the
+former repository:
+https://github.com/slohmaier/OpenCodeDesktopNVDA/releases/tag/v0.1.0
+It was never submitted to the Store and is superseded by the renamed add-on.
 
 ## Building
 
@@ -93,10 +109,14 @@ python -m pytest tests -q
 ## Verification
 
 Checked locally on 2026-12-21 with NVDA 2026.3.2 and unpatched OpenCode
-Desktop 2.6.4: the app module loaded for `opencode-desktop`; Mouse Echo resolved
-message text under the pointer; Tab / Shift+Tab moved through targets without
-errors or watchdog freezes; `e` focused the composer prompt, start view search
-field and settings search field while typed e/m passed through; `m` logged a
-complete message target in the session view and moved through other views.
-OpenCode Desktop 2.6.6 has the same Rune UIA overlay-group issue (probed for
-ElementFromPoint); full 2.6.6 navigation verification is still open.
+Desktop 2.6.4 before the rename: the app module loaded for `opencode-desktop`;
+Mouse Echo resolved message text under the pointer; Tab / Shift+Tab moved
+through targets without errors or watchdog freezes; `e` focused the composer
+prompt, start view search field and settings search field while typed e/m
+passed through; `m` logged a complete message target in the session view and
+moved through other views. OpenCode Desktop 2.6.6 has the same Rune UIA
+overlay-group issue (probed for ElementFromPoint); full 2.6.6 navigation
+verification is still open. Release 0.2.0 was live checked on 2026-12-21 with
+NVDA 2026.3.2 and OpenCode Desktop 2.6.4: the global plugin registered the
+executable alias and the renamed app module loaded for the running OpenCode
+Desktop. Details are recorded in TASKS.md.

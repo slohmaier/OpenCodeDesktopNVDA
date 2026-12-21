@@ -8,7 +8,7 @@ MODULE_PATH = (
 	pathlib.Path(__file__).resolve().parents[1]
 	/ "addon"
 	/ "appModules"
-	/ "opencode-desktop"
+	/ "runeOpenCodeAppModule"
 	/ "geometry.py"
 )
 

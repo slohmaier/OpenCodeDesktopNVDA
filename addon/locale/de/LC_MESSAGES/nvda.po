@@ -1,10 +1,10 @@
-# German translation for the OpenCode Desktop NVDA add-on.
+# German translation for the Rune OpenCode Desktop Access add-on.
 # Copyright (C) 2026 Stefan Lohmaier
 # This file is distributed under the same license as the add-on.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: OpenCodeDesktopNVDA 0.1.0\n"
+"Project-Id-Version: runeOpenCodeDesktopAccess 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-21 13:30+0100\n"
 "PO-Revision-Date: 2026-12-21 13:30+0100\n"
@@ -18,8 +18,8 @@ msgstr ""
 
 #. Translators: Summary for this add-on
 #: buildVars.py:15
-msgid "OpenCode Desktop NVDA"
-msgstr "OpenCode Desktop NVDA"
+msgid "Rune OpenCode Desktop Access"
+msgstr "Rune OpenCode Desktop Access"
 
 #. Translators: Long description to be shown for this add-on on add-on information from add-ons manager
 #: buildVars.py:19
