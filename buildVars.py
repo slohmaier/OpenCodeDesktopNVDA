@@ -15,13 +15,12 @@ addon_info = {
 	"addon_summary": _("OpenCode Desktop NVDA"),
 	# Translators: Long description to be shown for this add-on on add-on information from add-ons manager
 	"addon_description": _(
-		"""Accessibility improvements for the OpenCode Desktop Rune UI.
-Fixes NVDA Mouse Echo over message text and adds Tab navigation through message blocks and controls."""
+		"""Accessibility improvements for the OpenCode Desktop 2.6.x Rune UI.
+Fixes NVDA Mouse Echo over message text, adds Tab and Shift+Tab navigation in session, start/home and settings views, m and Shift+m for complete message and section navigation, and e to focus the entry field of the current view."""
 	),
 	# Translators: Changelog shown for this add-on in the add-on store.
 	"addon_changelog": _(
-		"""0.1.0: Initial release. Mouse Echo over message text and """
-		"""Tab navigation through messages in the unpatched OpenCode Desktop Rune UI."""
+		"""0.1.0: Initial release. Mouse Echo over message text; Tab and Shift+Tab navigation in session, start/home and settings views; m and Shift+m for complete messages; e to focus the entry field. Tested with OpenCode Desktop 2.6.4 (2.6.6 UIA probed)."""
 	),
 	"addon_version": "0.1.0",
 	"addon_author": "Stefan Lohmaier <stefan@slohmaier.de>",

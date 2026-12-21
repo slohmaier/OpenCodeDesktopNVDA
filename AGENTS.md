@@ -49,6 +49,10 @@ and blocks automation.
 - Update `TASKS.md` and the docs with every change.
 - No settings dialog is planned unless a real user need appears; the add-on
   must work out of the box for the unpatched OpenCode Desktop UI.
+- Versioning: keep an independent numeric add-on version (2-3 parts, e.g.
+  0.1.0; NVDA rejects four-part versions). Do not mirror the OpenCode version
+  in the add-on version; list the supported/tested OpenCode Desktop versions
+  in the readme, description, changelog and TASKS instead.
 
 ## Release and external actions policy
 

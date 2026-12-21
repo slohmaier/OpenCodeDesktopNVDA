@@ -38,6 +38,11 @@
   Back to settings search; `m` logs a complete message target in the session
   view; 25 unit tests pass.
 
+- 2026-12-21: Versioning decision: independent numeric add-on version
+  (`0.1.0`; NVDA only accepts 2-3 numeric parts), not mirrored from OpenCode.
+  Supported/tested OpenCode Desktop versions are listed in readme,
+  description and changelog (tested 2.6.4, 2.6.6 UIA probed).
+
 ## Open
 
 - Real screen-reader pass by the user: listen to Mouse Echo speech, complete

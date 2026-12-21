@@ -1,7 +1,8 @@
 # OpenCode Desktop NVDA
 
-An NVDA app-module add-on that makes the unpatched OpenCode Desktop Rune UI
-usable with a screen reader and Mouse Echo.
+An NVDA app-module add-on that makes the unpatched OpenCode Desktop 2.6.x Rune
+UI usable with a screen reader and Mouse Echo. Tested with OpenCode Desktop
+2.6.4; the 2.6.6 UIA layout was probed.
 
 OpenCode Desktop 2.6.x is a native Rune window, not a web page. Rune exposes a
 UIA tree with the timeline, message text and controls, but two gaps prevent
@@ -77,12 +78,17 @@ python -m pytest tests -q
   future OpenCode refactor may need updated UIA names or roles.
 - Line, word and character Mouse Echo resolution is approximate because Rune
   does not implement TextPattern RangeFromPoint.
-- Virtual Tab navigation covers visible named elements; it depends on the
-  UIA tree exposing them and skips unnamed or offscreen elements.
+- Virtual Tab and message navigation depend on the UIA tree exposing named
+  elements; unnamed elements are skipped. Offscreen controls and text blocks
+  are included and scrolled into view where Rune allows it.
 
 ## Verification
 
 Checked locally on 2026-12-21 with NVDA 2026.3.2 and unpatched OpenCode
-Desktop 2.6.4: the app module loaded for `opencode-desktop`, Mouse Echo resolved
-message text under the pointer, and Tab / Shift+Tab moved to a timeline text
-block and through subsequent targets without errors or watchdog freezes.
+Desktop 2.6.4: the app module loaded for `opencode-desktop`; Mouse Echo resolved
+message text under the pointer; Tab / Shift+Tab moved through targets without
+errors or watchdog freezes; `e` focused the composer prompt, start view search
+field and settings search field while typed e/m passed through; `m` logged a
+complete message target in the session view and moved through other views.
+OpenCode Desktop 2.6.6 has the same Rune UIA overlay-group issue (probed for
+ElementFromPoint); full 2.6.6 navigation verification is still open.
