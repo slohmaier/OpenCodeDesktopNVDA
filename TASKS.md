@@ -43,7 +43,19 @@
   Supported/tested OpenCode Desktop versions are listed in readme,
   description and changelog (tested 2.6.4, 2.6.6 UIA probed).
 
+- 2026-12-21: Published GitHub release `v0.1.0` with asset
+  `OpenCodeDesktopNVDA-0.1.0.nvda-addon` (SHA256
+  `7CA81118658F1DF7F1D8FCE84C57B3B8747341DC26719A909E703C37B2A8E66C`).
+  Verified direct download returns HTTP 200 and matching checksum. Prepared
+  NVDA Add-on Store registration packet in `submission/0.1.0.md`; not
+  submitted, submission is reserved for the maintainer.
+
 ## Open
+
+- Maintainer action: submit `submission/0.1.0.md` through the
+  `nvaccess/addon-datastore` Add-on registration issue form; wait for first
+  add-on approval and automated validation. Do not have the assistant submit
+  or contact NV Access.
 
 - Real screen-reader pass by the user: listen to Mouse Echo speech, complete
   message reading with `m`/`Shift+m`, `e` entry focus, and Tab / Shift+Tab

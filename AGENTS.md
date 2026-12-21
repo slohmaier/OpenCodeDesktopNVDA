@@ -36,6 +36,8 @@ and blocks automation.
 - `addon/appModules/opencode-desktop/navigation.py` - pure target building and
   Tab index helpers for message blocks and controls, covered by tests.
 - `tests/` - pytest unit tests for the pure modules.
+- `submission/` - NVDA Add-on Store submission policy and per-release packets
+  (form values, release URL, SHA256 checksum).
 - `addon/locale/<lang>/LC_MESSAGES/nvda.po` - translations, tracked in git.
 - `buildVars.py` - add-on metadata and the list of source files.
 - Generated and git-ignored: `.mo`, `.html`, generated `.ini`, `.nvda-addon`,

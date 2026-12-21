@@ -53,6 +53,14 @@ to hear it. Use Tab and Shift+Tab to move through text blocks and controls,
 `m` and `Shift+m` to jump between complete messages (or sections in other
 views), and `e` to focus the entry field of the current view.
 
+## Releases
+
+Release 0.1.0 is available as a `.nvda-addon` asset on GitHub:
+https://github.com/slohmaier/OpenCodeDesktopNVDA/releases/tag/v0.1.0
+
+NVDA Add-on Store submission is prepared in `submission/0.1.0.md` and is
+submitted personally by the maintainer.
+
 ## Building
 
 Requirements:
