@@ -25,19 +25,32 @@ OpenCode installation and needs no OpenCode plugin.
   line, word or character is respected; paragraph is exact, the finer units
   are estimated from the line rectangles because RangeFromPoint is broken.
 - Tab navigation: Tab and Shift+Tab cycle through the visible named controls
-  and timeline message blocks in UIA tree order. Focusable controls get real
-  UIA focus so Enter and Space keep working; message blocks receive NVDA
-  virtual focus and are read aloud. Visible scroll item support is used to
-  bring blocks into view where Rune allows it. Menus and dialogs keep native
-  Tab handling.
+  and text blocks in UIA tree order. This works in the session/coding view,
+  the start/home view and the settings page. Focusable controls get real UIA
+  focus so Enter and Space keep working; text blocks receive NVDA virtual
+  focus and are read aloud. Visible scroll item support is used to bring
+  blocks and controls into view where Rune allows it. Menus and dialogs keep
+  native Tab handling.
+- Complete message navigation: `m` moves to the next complete message and
+  `Shift+m` to the previous one in the session view. User messages
+  (`u-msg_*`) and assistant replies (`t-msg_*`) are read as one unit with all
+  their text blocks joined; loaded offscreen messages are included and
+  scrolled into view where Rune allows it. In the start and settings views,
+  where no conversation messages exist, `m` and `Shift+m` move through the
+  same controls and text blocks as Tab.
+- Entry field: `e` focuses the current view's entry field: the session
+  composer prompt, the start view's session search field, or the settings
+  search field. While focus is already in an editable field, `e` and `m` pass
+  through as normal typed letters.
 - No settings and no OpenCode patch are needed; the app module activates for
   the OpenCode Desktop process.
 
 ## Usage
 
 Start OpenCode Desktop 2.6.x with NVDA running. Move the mouse over a message
-to hear it, or press Tab and Shift+Tab to move through the message blocks and
-controls.
+to hear it. Use Tab and Shift+Tab to move through text blocks and controls,
+`m` and `Shift+m` to jump between complete messages (or sections in other
+views), and `e` to focus the entry field of the current view.
 
 ## Building
 

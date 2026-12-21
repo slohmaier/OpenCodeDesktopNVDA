@@ -63,6 +63,15 @@ def test_choose_candidate_smallest_area_wins():
 	assert geometry.choose_candidate(items, 60, 50)["name"] == "Button"
 
 
+def test_choose_candidate_skips_offscreen_and_unnamed():
+	items = [
+		{"name": "Offscreen text", "rect": (0, 0, 100, 100), "controlType": 50020, "offscreen": True},
+		{"name": "", "rect": (0, 0, 100, 100), "controlType": 50020},
+		{"name": "Visible button", "rect": (0, 0, 100, 100), "controlType": 50000},
+	]
+	assert geometry.choose_candidate(items, 50, 50)["name"] == "Visible button"
+
+
 RECTS = [(0.0, 0.0, 100.0, 20.0), (0.0, 20.0, 100.0, 20.0)]
 TEXT = "Hello world this is a test"
 

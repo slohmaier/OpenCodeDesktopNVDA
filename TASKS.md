@@ -25,11 +25,28 @@
   movement produced no errors or freeze-recovery events. OpenCode desktop
   plugin was uninstalled for the test.
 
+- 2026-12-21: 0.1.0 navigation across views: generalized Tab/Shift+Tab and the
+  UIA item query for the session/coding view, start/home view and settings
+  page (offscreen controls and text included for scroll-into-view). Added
+  `m`/`Shift+m` complete-message navigation (grouped `u-msg_*` / `t-msg_*`
+  containers, all blocks joined, offscreen messages included; Tab-target
+  fallback in non-message views). Added `e` to focus the view's entry field
+  (`prompt`, `search-input`, `settings-search-input`, fallback Edit) with
+  pass-through while editing. Verified live in coding, home and settings views:
+  `e` focuses the composer prompt, home search and settings search and lets
+  typed e/m through; Tab moves from Home to Search sessions and from Settings
+  Back to settings search; `m` logs a complete message target in the session
+  view; 25 unit tests pass.
+
 ## Open
 
-- Real screen-reader pass by the user: listen to Mouse Echo speech and Tab /
-  Shift+Tab reading order in OpenCode Desktop, including offscreen blocks and
-  menus/dialogs left native.
+- Real screen-reader pass by the user: listen to Mouse Echo speech, complete
+  message reading with `m`/`Shift+m`, `e` entry focus, and Tab / Shift+Tab
+  reading order in coding, start and settings views, including offscreen
+  blocks and menus/dialogs left native.
+- Check independently whether single letters `e`/`m` conflict with any NVDA
+  quick-nav or app shortcuts in OpenCode; pass-through while editing is already
+  implemented.
 - Tune virtual Tab targets if message action buttons, header controls or the
   composer need different ordering or exclusion.
 - Check how the UIA tree differs on 2.6.6 (already probed for ElementFromPoint)

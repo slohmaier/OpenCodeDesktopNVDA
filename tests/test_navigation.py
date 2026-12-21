@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-"""Unit tests for virtual Tab target building and indexing."""
+"""Unit tests for virtual navigation target building and indexing."""
 
 import importlib.util
 import pathlib
@@ -17,7 +17,15 @@ navigation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(navigation)
 
 
-def item(order, name, rect, controlType, automationId="", focusable=False):
+def item(
+	order,
+	name,
+	rect,
+	controlType,
+	automationId="",
+	focusable=False,
+	offscreen=False,
+):
 	return {
 		"order": order,
 		"name": name,
@@ -25,6 +33,7 @@ def item(order, name, rect, controlType, automationId="", focusable=False):
 		"controlType": controlType,
 		"automationId": automationId,
 		"focusable": focusable,
+		"offscreen": offscreen,
 		"element": object(),
 	}
 
@@ -44,31 +53,121 @@ def sample_items():
 
 
 def test_build_targets_includes_timeline_text_and_controls():
-	items = sample_items()
-	items[6]["rect"] = (448, 700, 1044, 100)
-	items[1]["rect"] = (25, 307, 1892, 369)
-	targets = navigation.build_targets(items)
+	targets = navigation.build_targets(sample_items())
 	names = [target["name"] for target in targets]
 	assert names == ["Prompt text", "Copy message", "Reply paragraph", "Prompt"]
 	assert [target["kind"] for target in targets] == ["text", "control", "text", "control"]
 
 
-def test_build_targets_needs_timeline():
+def test_build_targets_works_without_timeline():
 	items = sample_items()
 	items[1]["automationId"] = "panel"
-	assert navigation.build_targets(items) == []
+	targets = navigation.build_targets(items)
+	names = [target["name"] for target in targets]
+	assert names == [
+		"Prompt text",
+		"Copy message",
+		"Reply paragraph",
+		"Hidden",
+		"Prompt",
+	]
 
 
-def test_build_targets_needs_text_blocks():
-	items = [sample_items()[0], sample_items()[1], sample_items()[4]]
-	assert navigation.build_targets(items) == []
+def test_build_targets_keeps_offscreen_controls_for_scrolling():
+	items = [
+		item(0, "Settings", (12, 67, 1896, 928), 50026),
+		item(1, "Search", (249, 259, 309, 24), 50004, "settings-search-input", True),
+		item(2, "Show agent", (666, 986, 948, 24), 50020, "", False, False),
+		item(3, "Show agent", (1638, 986, 48, 36), 50000, "agent-switch", True, True),
+	]
+	targets = navigation.build_targets(items)
+	assert [target["name"] for target in targets] == ["Search", "Show agent", "Show agent"]
+	assert [target["kind"] for target in targets] == ["control", "text", "control"]
 
 
-def test_build_targets_skips_title_heading_and_small_rects():
+def test_build_targets_needs_something_to_navigate():
+	assert navigation.build_targets([item(0, "OpenCode", (0, 0, 1920, 1000), 50032)]) == []
+
+
+def test_build_targets_skips_title_heading():
 	items = sample_items()
 	items.append(item(9, "Heading", (448, 310, 1044, 1), 50020, "title-heading"))
 	targets = navigation.build_targets(items)
 	assert "Heading" not in [target["name"] for target in targets]
+
+
+def test_build_messages_joins_blocks_and_includes_offscreen():
+	items = [
+		item(0, "Session", (25, 307, 1892, 369), 50033, "scroll-ses_abc", True),
+		item(1, "", (438, 300, 1044, 55), 50026, "u-msg_u1"),
+		item(2, "user prompt", (872, 310, 591, 31), 50020, "text-msg_u1"),
+		item(3, "", (438, 360, 1044, 200), 50026, "t-msg_m1-0"),
+		item(4, "First paragraph", (438, 370, 1044, 33), 50020, "b0"),
+		item(5, "Second paragraph", (438, 410, 1044, 33), 50020, "b1"),
+		item(6, "Ran", (927, 450, 43, 24), 50020, "verb"),
+		item(7, "Copy response", (435, 480, 30, 30), 50000, "copy", True),
+		item(8, "", (438, -500, 1044, 100), 50026, "t-msg_m2-0", False, True),
+		item(9, "Old reply", (438, -490, 1044, 33), 50020, "b0", False, True),
+	]
+	messages = navigation.build_messages(items)
+	assert [message["name"] for message in messages] == [
+		"user prompt",
+		"First paragraph\nSecond paragraph",
+		"Old reply",
+	]
+	assert [message["automationId"] for message in messages] == [
+		"u-msg_u1",
+		"t-msg_m1-0",
+		"t-msg_m2-0",
+	]
+	assert messages[1]["focusKey"] == ("t-msg_m1-0", "", 50026)
+	assert len(messages[1]["blocks"]) == 2
+
+
+def test_build_messages_empty_without_containers():
+	items = [item(0, "Session", (25, 307, 1892, 369), 50033, "scroll-ses_abc", True)]
+	assert navigation.build_messages(items) == []
+
+
+def test_message_index_for_focus():
+	items = [
+		item(1, "", (438, 300, 1044, 55), 50026, "u-msg_u1"),
+		item(2, "user prompt", (872, 310, 591, 31), 50020, "text-msg_u1"),
+		item(3, "", (438, 360, 1044, 200), 50026, "t-msg_m1-0"),
+		item(4, "First paragraph", (438, 370, 1044, 33), 50020, "b0"),
+		item(5, "Copy response", (435, 480, 30, 30), 50000, "copy", True),
+	]
+	messages = navigation.build_messages(items)
+	block_key = navigation.target_key(items[3])
+	assert navigation.message_index_for_focus(items, messages, block_key) == 1
+	container_key = navigation.message_focus_key(messages[1])
+	assert navigation.message_index_for_focus(items, messages, container_key) == 1
+	button_key = navigation.target_key(items[4])
+	assert navigation.message_index_for_focus(items, messages, button_key) == 1
+	assert navigation.message_index_for_focus(items, messages, ("x", "y", 0)) == -1
+
+
+def test_build_entry_target_prefers_known_fields():
+	prompt = item(1, "Prompt", (420, 844, 1068, 67), 50003, "prompt", True)
+	search = item(2, "Search", (249, 259, 309, 24), 50004, "settings-search-input", True)
+	assert navigation.build_entry_target([search, prompt])["automationId"] == "prompt"
+	assert navigation.build_entry_target([search])["automationId"] == "settings-search-input"
+	home_search = item(
+		1,
+		"Search sessions in admin",
+		(690, 148, 1014, 36),
+		50004,
+		"search-input",
+		True,
+	)
+	assert navigation.build_entry_target([home_search])["automationId"] == "search-input"
+
+
+def test_build_entry_target_fallback_and_offscreen():
+	fallback = item(1, "Other field", (100, 100, 200, 30), 50004, "other", True)
+	assert navigation.build_entry_target([fallback])["automationId"] == "other"
+	offscreen = item(1, "Prompt", (420, 844, 1068, 67), 50003, "prompt", True, True)
+	assert navigation.build_entry_target([offscreen]) is None
 
 
 def test_has_overlay():
@@ -90,12 +189,6 @@ def test_next_index_wraps():
 def test_next_target_order():
 	items = sample_items()
 	targets = navigation.build_targets(items)
-	assert [target["name"] for target in targets] == [
-		"Prompt text",
-		"Copy message",
-		"Reply paragraph",
-		"Prompt",
-	]
 	assert navigation.next_target_order(targets, 1, 1) == 0
 	assert navigation.next_target_order(targets, 5, 1) == 3
 	assert navigation.next_target_order(targets, 5, -1) == 1

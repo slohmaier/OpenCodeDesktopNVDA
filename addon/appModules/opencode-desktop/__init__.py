@@ -31,7 +31,7 @@ FOCUSABLE_PROPERTY = _UIA_CONST.UIA_IsKeyboardFocusablePropertyId
 
 CACHE_TTL = 0.25
 EMPTY_CACHE_TTL = 0.05
-QUERY_TIMEOUT = 0.2
+QUERY_TIMEOUT = 0.5
 
 _elementCache = {}
 _firstResolutionLogged = False
@@ -39,6 +39,12 @@ _firstResolutionLogged = False
 _OVERLAY_ROLES = {
 	getattr(controlTypes.Role, name)
 	for name in ("MENU", "MENUBAR", "MENUITEM", "POPUPMENU", "DIALOG", "ALERT", "ALERTDIALOG")
+	if hasattr(controlTypes.Role, name)
+}
+
+_EDITABLE_ROLES = {
+	getattr(controlTypes.Role, name)
+	for name in ("EDITABLETEXT", "PASSWORDEDIT", "COMBOBOX")
 	if hasattr(controlTypes.Role, name)
 }
 
@@ -121,10 +127,9 @@ def _fetch_items(window_handle):
 			for index in range(count):
 				try:
 					element = _call(array, ("GetElement", "getElement"), index)
-					name = _cached_value(element, NAME_PROPERTY) or ""
-					if not str(name).strip():
-						continue
-					if _cached_value(element, OFFSCREEN_PROPERTY):
+					name = str(_cached_value(element, NAME_PROPERTY) or "")
+					automatic_id = str(_cached_value(element, AUTOMATION_ID_PROPERTY) or "")
+					if not name.strip() and not navigation.is_message_container_id(automatic_id):
 						continue
 					rect = geometry.normalize_rect(_cached_value(element, RECT_PROPERTY))
 					if rect is None:
@@ -133,16 +138,17 @@ def _fetch_items(window_handle):
 					if width < 2 or height < 2:
 						continue
 					control_type = _cached_value(element, CONTROL_TYPE_PROPERTY)
-					automation_id = _cached_value(element, AUTOMATION_ID_PROPERTY) or ""
+					offscreen = bool(_cached_value(element, OFFSCREEN_PROPERTY))
 					focusable = bool(_cached_value(element, FOCUSABLE_PROPERTY))
 					items.append(
 						{
 							"element": element,
-							"name": str(name),
+							"name": name,
 							"rect": rect,
 							"controlType": int(control_type) if control_type is not None else 0,
-							"automationId": str(automation_id),
+							"automationId": automatic_id,
 							"focusable": focusable,
+							"offscreen": offscreen,
 							"order": index,
 						}
 					)
@@ -251,6 +257,44 @@ def _focus_in_overlay(focus):
 	return False
 
 
+class RuneMessageObject(UIAObject):
+	_opencodeMessageText = ""
+
+	def _get_name(self):
+		text = getattr(self, "_opencodeMessageText", "")
+		if text:
+			return text
+		return super()._get_name()
+
+
+def _focus_is_editable(focus):
+	try:
+		if focus.role in _EDITABLE_ROLES:
+			return True
+	except Exception:
+		pass
+	try:
+		element = focus.UIAElement
+		control_type = _cached_value(element, CONTROL_TYPE_PROPERTY)
+		return control_type in (50003, 50004)
+	except Exception:
+		return False
+
+
+def _scroll_into_view(obj, target):
+	try:
+		obj.scrollIntoView()
+	except Exception:
+		pass
+	if target.get("offscreen"):
+		for block in target.get("blocks", ())[:1]:
+			try:
+				block_obj = UIAObject(windowHandle=obj.windowHandle, UIAElement=block["element"])
+				block_obj.scrollIntoView()
+			except Exception:
+				pass
+
+
 def _focus_target(target, window_handle):
 	element = target["element"]
 	try:
@@ -258,10 +302,7 @@ def _focus_target(target, window_handle):
 	except Exception:
 		log.debugWarning("OpenCodeDesktopNVDA: could not create target object", exc_info=True)
 		return
-	try:
-		obj.scrollIntoView()
-	except Exception:
-		pass
+	_scroll_into_view(obj, target)
 	if target["kind"] == "text":
 		try:
 			api.setFocusObject(obj)
@@ -283,6 +324,28 @@ def _focus_target(target, window_handle):
 			obj.reportFocus()
 		except Exception:
 			pass
+
+
+def _focus_message(target, window_handle):
+	container = target.get("container") or {}
+	element = target["element"]
+	try:
+		obj = RuneMessageObject(windowHandle=window_handle, UIAElement=element)
+		obj._opencodeMessageText = target["name"]
+	except Exception:
+		log.debugWarning("OpenCodeDesktopNVDA: could not create message object", exc_info=True)
+		return
+	_scroll_into_view(obj, target)
+	try:
+		api.setFocusObject(obj)
+		api.setNavigatorObject(obj, isFocus=True)
+	except Exception:
+		log.debugWarning("OpenCodeDesktopNVDA: could not set message focus", exc_info=True)
+	try:
+		speech.cancelSpeech()
+		speech.speakText(target["name"])
+	except Exception:
+		log.exception("OpenCodeDesktopNVDA: could not speak message target")
 
 
 class RuneWindowObject(UIAObject):
@@ -339,13 +402,20 @@ class AppModule(appModuleHandler.AppModule):
 	__gestures = {
 		"kb:tab": "nextTabStop",
 		"kb:shift+tab": "previousTabStop",
+		"kb:m": "nextMessage",
+		"kb:shift+m": "previousMessage",
+		"kb:e": "focusEntryField",
 	}
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self._tabIndex = -1
 		self._tabKey = None
+		self._messageIndex = -1
+		self._messageKey = None
 		self._firstTabLogged = False
+		self._firstMessageLogged = False
+		self._firstEntryLogged = False
 		log.info("OpenCodeDesktopNVDA: app module loaded")
 
 	def chooseNVDAObjectOverlayClasses(self, obj, clsList):
@@ -361,6 +431,81 @@ class AppModule(appModuleHandler.AppModule):
 
 	def script_previousTabStop(self, gesture):
 		self.moveTabStop(-1, gesture)
+
+	def script_nextMessage(self, gesture):
+		self.moveMessage(1, gesture)
+
+	def script_previousMessage(self, gesture):
+		self.moveMessage(-1, gesture)
+
+	def script_focusEntryField(self, gesture):
+		self.focusEntryField(gesture)
+
+	def moveMessage(self, direction, gesture):
+		try:
+			focus = api.getFocusObject()
+			if (
+				focus is None
+				or not _is_target_object(focus)
+				or _focus_is_editable(focus)
+				or _focus_in_overlay(focus)
+			):
+				gesture.send()
+				return
+			window_handle = focus.windowHandle
+			items = _get_items(window_handle)
+			if navigation.has_overlay(items):
+				gesture.send()
+				return
+			messages = navigation.build_messages(items)
+			if not messages:
+				self.moveTabStop(direction, gesture)
+				return
+			focus_key = _focus_key(focus)
+			if focus_key is not None and focus_key == self._messageKey and self._messageIndex >= 0:
+				next_index = navigation.next_index(self._messageIndex, direction, len(messages))
+			else:
+				current = navigation.message_index_for_focus(items, messages, focus_key)
+				if current >= 0:
+					next_index = navigation.next_index(current, direction, len(messages))
+				else:
+					focus_item_order = navigation.focus_order(items, focus_key)
+					next_index = navigation.next_target_order(messages, focus_item_order, direction)
+			target = messages[next_index]
+			self._messageKey = navigation.message_focus_key(target)
+			self._messageIndex = next_index
+			if not self._firstMessageLogged:
+				self._firstMessageLogged = True
+				log.info("OpenCodeDesktopNVDA: first complete message target: %s", target["name"][:80])
+			_focus_message(target, window_handle)
+		except Exception:
+			log.exception("OpenCodeDesktopNVDA: message navigation failed")
+
+	def focusEntryField(self, gesture):
+		try:
+			focus = api.getFocusObject()
+			if (
+				focus is None
+				or not _is_target_object(focus)
+				or _focus_is_editable(focus)
+				or _focus_in_overlay(focus)
+			):
+				gesture.send()
+				return
+			window_handle = focus.windowHandle
+			items = _get_items(window_handle)
+			if navigation.has_overlay(items):
+				gesture.send()
+				return
+			target = navigation.build_entry_target(items)
+			if target is None:
+				return
+			if not self._firstEntryLogged:
+				self._firstEntryLogged = True
+				log.info("OpenCodeDesktopNVDA: entry field target: %s", target["name"])
+			_focus_target(target, window_handle)
+		except Exception:
+			log.exception("OpenCodeDesktopNVDA: entry field focus failed")
 
 	def moveTabStop(self, direction, gesture):
 		try:

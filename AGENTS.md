@@ -74,9 +74,22 @@ and blocks automation.
   `GetBoundingRectangles`, but `RangeFromPoint` returns an empty range.
   Mouse Echo text must be derived from the element name and line rectangles.
 - Message text elements are not keyboard focusable (`IsKeyboardFocusable`
-  false). Tab navigation is virtual: Tab/Shift+Tab move through the visible
-  named controls and timeline text blocks in UIA tree order, using real UIA
-  focus for focusable controls and `api.setFocusObject` plus speech for text
-  blocks. Menus and dialogs keep native Tab handling.
+  false). Tab navigation is virtual: Tab/Shift+Tab move through named controls
+  and visible/offscreen text blocks in UIA tree order, using real UIA focus
+  for focusable controls and `api.setFocusObject` plus speech for text blocks.
+  Menus and dialogs keep native Tab handling.
+- Complete messages are grouped from `u-msg_<id>` (user) and
+  `t-msg_<id>-<n>` (assistant) containers; `m`/`Shift+m` read all text blocks
+  of a message joined with newlines, including offscreen messages. When no
+  message containers exist (start/home, settings), `m`/`Shift+m` fall back to
+  the Tab target list.
+- `e` focuses the entry field of the active view: `prompt` in a session,
+  `search-input` on the start/home view, `settings-search-input` on settings,
+  with a fallback to the first visible Edit control. While focus is in an
+  editable field (Edit, ComboBox or editable roles), single letters `e` and
+  `m` pass through to typing; Tab still uses virtual navigation.
+- Views audited live on 2.6.4: session/coding view (`timeline` and
+  `scroll-ses_*`), start/home view (`home`, `search-input`, session rows),
+  settings (`settings-page`, `settings-search-input`, `settings-nav-*`).
 - The contract is the unpatched Rune UIA tree; changes in a future OpenCode
   version may require updating the UIA names or roles after probing again.

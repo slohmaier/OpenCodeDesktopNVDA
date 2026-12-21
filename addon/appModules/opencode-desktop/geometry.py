@@ -75,6 +75,10 @@ def parse_rects(values):
 def choose_candidate(items, x, y):
 	matches = []
 	for order, item in enumerate(items):
+		if item.get("offscreen"):
+			continue
+		if not str(item.get("name") or "").strip():
+			continue
 		left, top, width, height = item["rect"]
 		if x < left or x > left + width or y < top or y > top + height:
 			continue
