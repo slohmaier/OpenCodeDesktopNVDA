@@ -14,12 +14,22 @@
   named controls and timeline message blocks in UIA tree order, with real UIA
   focus for controls and NVDA focus plus speech for message blocks.
 
+## Verified
+
+- 2026-12-21: NVDA 2026.3.2 restarted cleanly (quit with
+  `nvda_noUIAccess.exe --quit`, start normal NVDA via the Start Menu shortcut)
+  and loaded `OpenCodeDesktopNVDA` as the app module for unpatched OpenCode
+  Desktop 2.6.4. Mouse Echo resolved the message text under the pointer
+  (`first mouse text resolved` logged); Tab and Shift+Tab logged the first
+  text block target (`first Tab target`); repeated Tab, Shift+Tab and mouse
+  movement produced no errors or freeze-recovery events. OpenCode desktop
+  plugin was uninstalled for the test.
+
 ## Open
 
-- Verify Mouse Echo and Tab navigation with a real NVDA restart on OpenCode
-  Desktop 2.6.4 (`opencode-desktop.exe`, `RuneWindow`): message text under the
-  mouse, Tab and Shift+Tab order, scrolling to offscreen blocks, menus and
-  dialogs left native.
+- Real screen-reader pass by the user: listen to Mouse Echo speech and Tab /
+  Shift+Tab reading order in OpenCode Desktop, including offscreen blocks and
+  menus/dialogs left native.
 - Tune virtual Tab targets if message action buttons, header controls or the
   composer need different ordering or exclusion.
 - Check how the UIA tree differs on 2.6.6 (already probed for ElementFromPoint)

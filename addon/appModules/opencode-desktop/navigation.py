@@ -43,7 +43,8 @@ def build_targets(items):
 	timeline = None
 	for item in items:
 		if _is_timeline_scroll(item):
-			if timeline is None or item["rect"][2] * item["rect"][3] > timeline["rect"][2] * timeline["rect"][3]:
+			item_area = item["rect"][2] * item["rect"][3]
+			if timeline is None or item_area > timeline["rect"][2] * timeline["rect"][3]:
 				timeline = item
 	if timeline is None:
 		return []
@@ -60,7 +61,12 @@ def build_targets(items):
 		order = item.get("order", index)
 		aid = item.get("automationId") or ""
 		control_type = item.get("controlType")
-		if control_type == TEXT_CONTROL_TYPE and aid != "title-heading" and _inside_center(item["rect"], timeline_rect):
+		is_text_block = (
+			control_type == TEXT_CONTROL_TYPE
+			and aid != "title-heading"
+			and _inside_center(item["rect"], timeline_rect)
+		)
+		if is_text_block:
 			target = dict(item)
 			target["kind"] = "text"
 			target["order"] = order

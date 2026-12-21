@@ -66,3 +66,10 @@ python -m pytest tests -q
   does not implement TextPattern RangeFromPoint.
 - Virtual Tab navigation covers visible named elements; it depends on the
   UIA tree exposing them and skips unnamed or offscreen elements.
+
+## Verification
+
+Checked locally on 2026-12-21 with NVDA 2026.3.2 and unpatched OpenCode
+Desktop 2.6.4: the app module loaded for `opencode-desktop`, Mouse Echo resolved
+message text under the pointer, and Tab / Shift+Tab moved to a timeline text
+block and through subsequent targets without errors or watchdog freezes.

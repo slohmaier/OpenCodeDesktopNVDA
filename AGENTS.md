@@ -18,8 +18,13 @@ flake8 addon/appModules/opencode-desktop buildVars.py
 they are not on PATH on the development machine. The SCons interpreter needs
 Python's `markdown` module for the readme HTML.
 
-After installing or changing the add-on, restart NVDA or reload global plugins
-with NVDA+Control+F3 once the add-on is loaded.
+After installing or changing the add-on, restart NVDA or reload app modules
+with NVDA+Control+F3 once the add-on is loaded. On the development machine,
+quit the installed NVDA with `nvda_noUIAccess.exe --quit` and start the normal
+UI-access copy via `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\NVDA\NVDA.lnk`
+(launching through the Start Menu shortcut works without an elevation prompt).
+Do not use `sudo` for NVDA; it opens a UAC consent dialog on the secure desktop
+and blocks automation.
 
 ## Layout
 

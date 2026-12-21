@@ -99,7 +99,12 @@ def _fetch_items(window_handle):
 					_call(cache, ("AddProperty", "addProperty"), property_id)
 				except Exception:
 					pass
-			root = _call(client, ("ElementFromHandleBuildCache", "elementFromHandleBuildCache"), window_handle, cache)
+			root = _call(
+				client,
+				("ElementFromHandleBuildCache", "elementFromHandleBuildCache"),
+				window_handle,
+				cache,
+			)
 			if not root:
 				result["items"] = []
 				return
@@ -281,11 +286,6 @@ def _focus_target(target, window_handle):
 
 
 class RuneWindowObject(UIAObject):
-	__gestures = {
-		"kb:tab": "nextTabStop",
-		"kb:shift+tab": "previousTabStop",
-	}
-
 	def objectFromPointRedirect(self, x, y):
 		try:
 			element = _find_element_at_point(self.windowHandle, x, y)
@@ -334,14 +334,13 @@ class RuneWindowObject(UIAObject):
 		except Exception:
 			log.exception("OpenCodeDesktopNVDA: mouse echo failed")
 
-	def script_nextTabStop(self, gesture):
-		self.appModule.moveTabStop(1, gesture)
-
-	def script_previousTabStop(self, gesture):
-		self.appModule.moveTabStop(-1, gesture)
-
 
 class AppModule(appModuleHandler.AppModule):
+	__gestures = {
+		"kb:tab": "nextTabStop",
+		"kb:shift+tab": "previousTabStop",
+	}
+
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self._tabIndex = -1
@@ -356,6 +355,12 @@ class AppModule(appModuleHandler.AppModule):
 					clsList.insert(0, RuneWindowObject)
 		except Exception:
 			log.exception("OpenCodeDesktopNVDA: overlay selection failed")
+
+	def script_nextTabStop(self, gesture):
+		self.moveTabStop(1, gesture)
+
+	def script_previousTabStop(self, gesture):
+		self.moveTabStop(-1, gesture)
 
 	def moveTabStop(self, direction, gesture):
 		try:

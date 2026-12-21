@@ -20,7 +20,8 @@ Fixes NVDA Mouse Echo over message text and adds Tab navigation through message 
 	),
 	# Translators: Changelog shown for this add-on in the add-on store.
 	"addon_changelog": _(
-		"""0.1.0: Initial release. Mouse Echo over message text and Tab navigation through messages in the unpatched OpenCode Desktop Rune UI."""
+		"""0.1.0: Initial release. Mouse Echo over message text and """
+		"""Tab navigation through messages in the unpatched OpenCode Desktop Rune UI."""
 	),
 	"addon_version": "0.1.0",
 	"addon_author": "Stefan Lohmaier <stefan@slohmaier.de>",
