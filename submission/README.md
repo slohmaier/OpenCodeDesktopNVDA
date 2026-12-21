@@ -20,10 +20,11 @@ which can take up to two weeks. Later versions use the same form.
 Each release has a packet in this directory with the exact form values, the
 verified direct download URL and the SHA256 checksum:
 
-- `0.1.0.md` - old identity OpenCodeDesktopNVDA, tag `v0.1.0`, superseded and
-  never submitted
-- `0.2.0.md` - renamed identity `runeOpenCodeDesktopAccess`, tag `v0.2.0`,
-  store registration packet pending the maintainer's GitHub release
+- `0.1.0.md` - initial release OpenCodeDesktopNVDA, tag `v0.1.0`, superseded
+  and never submitted
+- `0.2.0.md` - OpenCodeDesktopNVDA with unique app module and global plugin
+  alias, tag `v0.2.0`, store registration packet pending the maintainer's
+  GitHub release
 
 ## Release checklist
 

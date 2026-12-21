@@ -8,7 +8,7 @@ MODULE_PATH = (
 	pathlib.Path(__file__).resolve().parents[1]
 	/ "addon"
 	/ "appModules"
-	/ "runeOpenCodeAppModule"
+	/ "opencodeDesktopAccessAppModule"
 	/ "navigation.py"
 )
 

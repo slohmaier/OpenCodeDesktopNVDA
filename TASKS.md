@@ -2,26 +2,20 @@
 
 ## Done
 
-- 2026-12-21: Created the new public repository
-  `https://github.com/slohmaier/RuneOpenCodeDesktopAccess`, updated all
-  current repository URLs, rebuilt the 0.2.0 package and committed/pushed the
-  renamed add-on there. The old OpenCodeDesktopNVDA repository remains online
-  as the history of the 0.1.0 release.
+- 2026-12-21: Renamed the repository on GitHub to
+  `https://github.com/slohmaier/OpenCodeDesktopNVDA` and restored the add-on
+  identity to `OpenCodeDesktopNVDA` / "OpenCode Desktop NVDA" at version 0.2.0.
+  The app module stays at the unique package `opencodeDesktopAccessAppModule`,
+  mapped to `opencode-desktop` by the global plugin `opencodeDesktopAccess`
+  via `appModuleHandler.registerExecutableWithAppModule`, so it takes precedence
+  over OpenCode NVDA when both are installed; only one app module runs per
+  process. The identity had briefly been renamed to
+  `runeOpenCodeDesktopAccess` / "Rune OpenCode Desktop Access".
 
 - 2026-12-21: Evaluated the competing NVDA Add-on Store submission OpenCode
-  NVDA 2.2.0 (opencodeNvda) and rejected it; both add-ons target the same
-  `opencode-desktop` app module, so only one can run. Removed it from the
-  installed add-ons again.
-
-- 2026-12-21: Renamed the add-on identity from OpenCodeDesktopNVDA to
-  `runeOpenCodeDesktopAccess` / "Rune OpenCode Desktop Access" and bumped the
-  version to 0.2.0 to avoid the similar add-on ID check of the Store review.
-  Moved the app module to the unique package `runeOpenCodeAppModule` and added
-  the global plugin `runeOpenCodeDesktopAccess` that registers the
-  `opencode-desktop` executable alias with
-  `appModuleHandler.registerExecutableWithAppModule`. The alias takes
-  precedence over OpenCode NVDA when both are installed; only one app module
-  still runs per process.
+  NVDA 2.2.0 (opencodeNvda) and rejected it; both add-ons target OpenCode
+  Desktop, and OpenCode NVDA is not yet listed in the Store (submission still
+  in review). Removed it from the installed add-ons again.
 
 - 2026-12-21: Repository scaffolded from the LangDetectSpeech and
   NaturalTwoFingerScrolling add-on template, as an app module for
@@ -37,15 +31,15 @@
 
 ## Verified
 
-- 2026-12-21: Renamed add-on 0.2.0 live check with NVDA 2026.3.2 and unpatched
-  OpenCode Desktop 2.6.4: OpenCode NVDA 2.2.0 removed and replaced by
-  `runeOpenCodeDesktopAccess` 0.2.0. NVDA log shows
-  `external:globalPlugins.runeOpenCodeDesktopAccess.GlobalPlugin.__init__` with
+- 2026-12-21: OpenCodeDesktopNVDA 0.2.0 live check with NVDA 2026.3.2 and
+  unpatched OpenCode Desktop 2.6.4: OpenCode NVDA 2.2.0 removed and replaced by
+  `OpenCodeDesktopNVDA` 0.2.0. NVDA log shows
+  `external:globalPlugins.opencodeDesktopAccess.GlobalPlugin.__init__` with
   "executable alias registered" and
-  `external:appModules.runeOpenCodeAppModule.AppModule.__init__` with "app
-  module loaded". 25 unit tests pass; package
-  `runeOpenCodeDesktopAccess-0.2.0.nvda-addon` built with `scons`, 17260 bytes,
-  SHA256 `1c29fb9b102391045ad138fb2dd64688837983098b4b74499dbf0051aa0bfd7a`;
+  `external:appModules.opencodeDesktopAccessAppModule.AppModule.__init__` with
+  "app module loaded". 25 unit tests pass; package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` built with `scons`, 17031 bytes,
+  SHA256 `d503d160e4e9bfe31b2e9dd0a2c9619f6e78c4ebf4c86989cf88686c40595a05`;
   flake8 is not installed on the development machine.
 
 - 2026-12-21: NVDA 2026.3.2 restarted cleanly (quit with
@@ -85,14 +79,14 @@
 ## Open
 
 - Maintainer action: create the GitHub release `v0.2.0` with asset
-  `runeOpenCodeDesktopAccess-0.2.0.nvda-addon` in
-  `https://github.com/slohmaier/RuneOpenCodeDesktopAccess`, then submit
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` in
+  `https://github.com/slohmaier/OpenCodeDesktopNVDA`, then submit
   `submission/0.2.0.md` through the `nvaccess/addon-datastore` Add-on
   registration issue form and wait for approval and validation. Do not have
   the assistant create the release, submit or contact NV Access.
 
-- Verify the renamed add-on live with both add-ons installed (ours should load
-  via the executable alias, OpenCode NVDA should stay inactive) and with ours
+- Verify the 0.2.0 executable alias live with both add-ons installed (ours
+  should load via the alias, OpenCode NVDA should stay inactive) and with ours
   alone.
 
 - Real screen-reader pass by the user: listen to Mouse Echo speech, complete
