@@ -38,8 +38,8 @@
   "executable alias registered" and
   `external:appModules.opencodeDesktopAccessAppModule.AppModule.__init__` with
   "app module loaded". 25 unit tests pass; package
-  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` built with `scons`, 17031 bytes,
-  SHA256 `d503d160e4e9bfe31b2e9dd0a2c9619f6e78c4ebf4c86989cf88686c40595a05`;
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon` built with `scons`, 14111 bytes,
+  SHA256 `61dad855f3b9dd6d9ff702448a6d43799a86dd06fdb0ff902561fb300279a1f9`;
   flake8 is not installed on the development machine.
 
 - 2026-12-21: NVDA 2026.3.2 restarted cleanly (quit with
