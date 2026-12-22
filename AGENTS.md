@@ -51,6 +51,13 @@ and blocks automation.
 - `addon/appModules/opencodeDesktopAccessAppModule/browse.py` - NVDA
   OpenCodeTextInfo and OpenCodeBrowseModeTreeInterceptor for browse mode,
   quick navigation, focus/input mode and `m`/`Shift+m` message navigation.
+- `addon/appModules/opencodeDesktopAccessAppModule/stream_model.py` - pure
+  streaming snapshot/tracker (statuses, reasoning blocks, assistant response
+  deltas), covered by tests.
+- `addon/appModules/opencodeDesktopAccessAppModule/stream.py` - background UIA
+  watcher started by the browse interceptor; announces status changes, expands
+  new Thought triggers and speaks streamed thought/response deltas when
+  OpenCode is foreground.
 - `tests/` - pytest unit tests for the pure modules.
 - `submission/` - NVDA Add-on Store submission policy and per-release packets
   (form values, release URL, SHA256 checksum).
@@ -113,6 +120,15 @@ and blocks automation.
   selection is set (`setSelection`), otherwise Enter activates block 0 (the
   OpenCode menu button). `script_disablePassThrough` leaves input mode and
   forwards Escape to OpenCode after the mode switch.
+- Streaming: `stream.py` polls every 0.4 s on `UIAHandler.handler.MTAThreadQueue`.
+  First snapshot is a silent baseline; it expands the latest collapsed
+  reasoning trigger only when a status is active. New thought triggers are
+  expanded once via `UIA_ExpandCollapsePatternId` (10005). Thought containers
+  are `th-msg_*` with `trigger` button names starting "Thought"; assistant
+  containers match `^t-msg_[A-Za-z0-9]+-\d+$`; text blocks match `^b\d+$`.
+  Statuses are visible `aid=a` text items inside `status*` groups, announced
+  individually when newly appearing. Speech runs on the main thread only when
+  the foreground process is the OpenCode process.
 - Menus/popups: UIA menus are visible while the OpenCode application menu is
   open (`popup-menu`, `popup-item-app-menu-*`); existing `has_overlay` keeps
   message navigation native then and browse mode inherits NVDA focus mode.

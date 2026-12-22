@@ -2,6 +2,18 @@
 
 ## Done
 
+- 2026-12-22: Added streaming watcher (`stream.py`, `stream_model.py`) started
+  by the browse interceptor. Polls UIA every 0.4 s, takes a silent baseline,
+  announces new individual status labels (Thinking, Working, Waiting for
+  shell), auto-expands collapsed Thought triggers once via
+  ExpandCollapsePattern, and speaks only appended thought and assistant
+  response text by container ID when OpenCode is foreground. Added
+  `tests/test_stream_model.py`; 33 tests pass. Live watcher check showed
+  `first thought text announced`, `first streamed response text announced`,
+  and status announcement. Package `OpenCodeDesktopNVDA-0.2.0.nvda-addon`,
+  27968 bytes, SHA256
+  `91f9bb22e1dd5b1a3d6926225236c9716729de1b7f5524a9e09382fb6ac90723`.
+
 - 2026-12-22: Fixed browse-mode caret synchronization and input-mode Escape:
   collapsed selection now updates `caretOffset` so `e` + Enter focuses the
   prompt instead of activating the first block (OpenCode menu button);
@@ -160,10 +172,9 @@
 
 ## Open
 
-- After browse mode is verified, announce thinking/streaming state changes
-  (for example the timeline status text "Thinking", progress updates and
-  appended response text) through the browse-mode/interceptor event handling
-  or a throttled UIA watcher, without interrupting reading position.
+- Real screen-reader listen pass for streaming announcements: confirm Thinking
+  and other status labels, auto-expanded thought text and streamed response
+  deltas are audible and not too chatty; tune coalescing if needed.
 
 - Maintainer action: create the GitHub release `v0.2.0` with asset
   `OpenCodeDesktopNVDA-0.2.0.nvda-addon` in

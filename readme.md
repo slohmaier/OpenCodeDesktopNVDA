@@ -23,6 +23,12 @@ I built this add-on for two main reasons:
   switches to NVDA focus mode with NVDA's focus-mode sound; typed characters
   are spoken. Escape leaves input mode and returns to browse mode so
   single-letter navigation such as `b` works again.
+- Streaming announcements: while OpenCode Desktop is the foreground window,
+  new status labels such as Thinking, Working and Waiting for shell are
+  announced as they appear, new thought blocks are expanded and their
+  reasoning text is spoken as it streams, and newly appended assistant
+  response text is spoken as it arrives. Updates are ignored while another
+  application is focused and the baseline is updated silently.
 - Mouse Echo: moving the mouse or using touch exploration over message text
   reads the text under the pointer, respecting NVDA's configured Mouse Echo
   text unit.
@@ -88,6 +94,14 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
 - Complete messages in browse mode: `m` and `Shift+m` use the add-on's message
   grouping directly instead of relying on the focused object, so they work
   while browsing.
+- Streaming watcher: a background UIA watcher polls the OpenCode tree while the
+  app is running. It tracks visible status texts inside the status container,
+  automatically expands collapsed "Thought" triggers for new reasoning blocks
+  via UIA ExpandCollapsePattern so the thought text becomes available, diffs
+  thought and assistant response blocks by container ID, and speaks only the
+  appended text. The first snapshot after startup is a silent baseline, so
+  existing history is not replayed; history is also skipped when OpenCode is
+  not in the foreground.
 - Native overlays: when menus, dialogs or popups are open, the add-on falls
   back to native handling and does not hijack Tab or point navigation. The
   OpenCode application menu is reachable as the "OpenCode menu" button via

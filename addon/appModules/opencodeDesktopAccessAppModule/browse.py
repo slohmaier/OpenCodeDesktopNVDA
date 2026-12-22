@@ -226,6 +226,10 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 		super().__init__(rootNVDAObject)
 		self._refreshDocument(force=True)
 		log.info("OpenCodeDesktopNVDA: browse mode interceptor created")
+		try:
+			rootNVDAObject.appModule.startStreamWatcher(self.windowHandle)
+		except Exception:
+			log.debugWarning("OpenCodeDesktopNVDA: could not start stream watcher", exc_info=True)
 
 	def _get_isAlive(self):
 		try:

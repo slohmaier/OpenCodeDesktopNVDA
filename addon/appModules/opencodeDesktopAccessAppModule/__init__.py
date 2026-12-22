@@ -450,6 +450,27 @@ class AppModule(appModuleHandler.AppModule):
 		self._firstMessageLogged = False
 		self._firstEntryLogged = False
 		log.info("OpenCodeDesktopNVDA: app module loaded")
+		self._streamWatcher = None
+
+	def startStreamWatcher(self, window_handle):
+		if self._streamWatcher is not None:
+			return
+		try:
+			from .stream import StreamWatcher
+
+			self._streamWatcher = StreamWatcher(self, window_handle)
+			self._streamWatcher.start()
+		except Exception:
+			log.exception("OpenCodeDesktopNVDA: could not start stream watcher")
+
+	def terminate(self, *args, **kwargs):
+		if self._streamWatcher is not None:
+			try:
+				self._streamWatcher.stop()
+			except Exception:
+				pass
+			self._streamWatcher = None
+		super().terminate(*args, **kwargs)
 
 	def chooseNVDAObjectOverlayClasses(self, obj, clsList):
 		try:
