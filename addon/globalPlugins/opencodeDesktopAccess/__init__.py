@@ -46,7 +46,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				log.info("OpenCodeDesktopNVDA: refreshing stale app module")
 				appModuleHandler.reloadAppModules()
 				return
+			table = getattr(appModuleHandler, "runningTable", {})
 			for processID in _findOpenCodeProcessIDs():
+				existing = table.get(processID)
+				if existing is not None and type(existing).__module__ == APP_MODULE_FULL:
+					continue
 				log.info("OpenCodeDesktopNVDA: attaching app module to running process %s", processID)
 				appModuleHandler.getAppModuleFromProcessID(processID)
 		except Exception:

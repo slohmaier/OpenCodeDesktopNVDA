@@ -35,6 +35,7 @@ QUERY_TIMEOUT = 0.5
 
 _elementCache = {}
 _firstResolutionLogged = False
+_firstTypedLogged = False
 
 _OVERLAY_ROLES = {
 	getattr(controlTypes.Role, name)
@@ -396,6 +397,13 @@ class RuneWindowObject(UIAObject):
 			speech.speakText(text)
 		except Exception:
 			log.exception("OpenCodeDesktopNVDA: mouse echo failed")
+
+	def event_typedCharacter(self, ch):
+		global _firstTypedLogged
+		if not _firstTypedLogged:
+			_firstTypedLogged = True
+			log.info("OpenCodeDesktopNVDA: first typed character event: %r", ch)
+		super().event_typedCharacter(ch)
 
 
 class AppModule(appModuleHandler.AppModule):

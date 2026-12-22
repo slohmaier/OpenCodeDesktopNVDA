@@ -29,6 +29,9 @@ and blocks automation.
 
 ## Layout
 
+- `addon/appModules/opencode-desktop/__init__.py` - executable-name shim that
+  re-exports `AppModule` from `opencodeDesktopAccessAppModule`, so NVDA loads
+  our app module even before global plugins register the executable alias.
 - `addon/globalPlugins/opencodeDesktopAccess/__init__.py` - global plugin that
   maps the `opencode-desktop` executable to the unique
   `opencodeDesktopAccessAppModule` app module, refreshes a stale base app

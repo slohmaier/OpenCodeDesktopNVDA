@@ -2,6 +2,15 @@
 
 ## Done
 
+- 2026-12-22: Added `addon/appModules/opencode-desktop/__init__.py` shim that
+  re-exports `AppModule` from `opencodeDesktopAccessAppModule`, so NVDA loads
+  the app module through the normal executable-name lookup on startup before
+  global plugins register the alias. This avoids the mid-startup
+  `reloadAppModules()` path that left existing window/focus objects without
+  the Rune overlay (Mouse Echo and typed-character handling dead). Also added
+  a one-time diagnostic log for `event_typedCharacter` and avoided re-attaching
+  when the correct module is already in `runningTable`.
+
 - 2026-12-21: Fixed Mouse Echo startup race: when OpenCode Desktop is
   running/focused as NVDA starts, the base app module can be cached before the
   global plugin registers the executable alias, or no app module is attached
@@ -40,6 +49,12 @@
   focus for controls and NVDA focus plus speech for message blocks.
 
 ## Verified
+
+- 2026-12-22: OpenCode Desktop 2.6.6 + NVDA 2026.3.3 cold-start check with
+  OpenCode Desktop focused before NVDA start: log shows
+  `appModules.opencodeDesktopAccessAppModule.AppModule.__init__` at 07:15:32.447
+  before `globalPlugins.opencodeDesktopAccess.GlobalPlugin.__init__` at
+  07:15:32.516, and no stale-module refresh. Package rebuilt with the shim.
 
 - 2026-12-21: OpenCodeDesktopNVDA 0.2.0 live check with NVDA 2026.3.2 and
   unpatched OpenCode Desktop 2.6.4: OpenCode NVDA 2.2.0 removed and replaced by
