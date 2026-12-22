@@ -81,10 +81,10 @@ and blocks automation.
 
 ## Release and external actions policy
 
-- Repository creation, pushes, GitHub releases, release notes, issues, pull
-  requests and any other posting are done personally by the maintainer.
-- Never use the GitHub API, `gh`, `git push` or any other external service/API
-  for repository, release or issue actions. Create and edit files locally only.
+- Repository creation, GitHub releases, release notes, issues, pull requests
+  and any other posting are done personally by the maintainer.
+- Local commits and pushes explicitly requested by the maintainer are allowed.
+- Never use the GitHub API or `gh` for repository, release or issue actions.
 - Never contact NV Access or NVDA maintainers, never open PRs/issues/tickets and
   never send mails for the NVDA Add-on Store or anything else.
 - Never submit the add-on to the NVDA Add-on Store and never update store
