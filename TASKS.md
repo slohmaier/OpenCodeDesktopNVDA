@@ -2,6 +2,11 @@
 
 ## Done
 
+- 2026-12-22: Updated README with NaturalTwoFingerScrolling touch-scrolling
+  integration and compatibility note. 35 tests pass. Package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 30504 bytes, SHA256
+  `e3609f28708645c6a0b2cd2f3420a55f2538c35fe1270963908ab290f75b77a7`.
+
 - 2026-12-22: Fixed browse-mode touch exploration crash and synthetic flick
   error: text blocks now use `controlTypes.Role.STATICTEXT` instead of the
   nonexistent `Role.TEXT`; normal interceptor scripts (`nextMessage`,

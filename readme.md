@@ -34,6 +34,10 @@ I built this add-on for two main reasons:
 - Mouse Echo: moving the mouse or using touch exploration over message text
   reads the text under the pointer, respecting NVDA's configured Mouse Echo
   text unit.
+- Touch scrolling integration: works with NaturalTwoFingerScrolling. Two-finger
+  scrolling uses UI Automation in OpenCode without moving the pointer or
+  triggering Mouse Echo speech, and synthetic two-finger flicks are handled
+  silently in browse mode.
 - Complete message navigation: `m` reads the next complete message and
   `Shift+m` the previous one as a single unit, including loaded offscreen
   messages.
@@ -145,8 +149,8 @@ https://github.com/slohmaier/OpenCodeDesktopNVDA/releases/tag/v0.1.0
 ## Compatibility
 
 Tested with NVDA 2026.3.2 / 2026.3.3 and unpatched OpenCode Desktop 2.6.4 and
-2.6.6. Requires NVDA 2026.3.0 or later. A future OpenCode Desktop UI change
-may require an add-on update.
+2.6.6, together with NaturalTwoFingerScrolling 0.5.0. Requires NVDA 2026.3.0
+or later. A future OpenCode Desktop UI change may require an add-on update.
 
 ## Building
 
