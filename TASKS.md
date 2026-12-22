@@ -2,6 +2,20 @@
 
 ## Done
 
+- 2026-12-22: Fixed browse-mode touch exploration crash and synthetic flick
+  error: text blocks now use `controlTypes.Role.STATICTEXT` instead of the
+  nonexistent `Role.TEXT`; normal interceptor scripts (`nextMessage`,
+  `previousMessage`, app-module scripts) have docstrings; synthetic
+  `ts(browse):2finger_flick*` gestures are bound to a no-op `ignoreTouchFlick`
+  so NaturalTwoFingerScrolling's synthetic flicks no longer trigger a
+  `NotImplementedError` lambda. Mouse Echo line-rectangle lookup is cached for
+  2 s, and the per-announcement stream info log was removed. 35 tests pass.
+  Verified with injected touch: no `Role.TEXT` and no synthetic-flick errors;
+  with the matching NaturalTwoFingerScrolling pointer nudge, momentum scrolling
+  changes OpenCode's timeline scroll position. Package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 30318 bytes, SHA256
+  `bc6b90fa7391443c8645d6a2c0af03ee33755bab0786dbb6e8af9f0e2ec58e42`.
+
 - 2026-12-22: Fixed main-thread stalls affecting NaturalTwoFingerScrolling:
   `_find_element_at_point` now answers from cached UIA items and refreshes the
   point cache asynchronously instead of waiting up to 0.5 s on the NVDA main

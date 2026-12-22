@@ -77,7 +77,9 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   their bounding rectangles and speaks text through NVDA Mouse Echo. Paragraph
   is exact; line, word and character are estimated from line rectangles.
   Touch exploration uses the same Mouse Echo path, so exploring the window by
-  touch reads the text under the finger.
+  touch reads the text under the finger. Line rectangles are cached per
+  element for two seconds so moving the pointer does not repeat UIA
+  bounding-rectangle queries on every mouse move.
 - Window under pointer without UIA: on OpenCode Desktop 2.6.6 NVDA resolves the
   window under the pointer as an IAccessible `Groupbox`. A point-redirect
   overlay redirects such objects into the named UIA tree elements so Mouse
@@ -90,6 +92,11 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   loaded offscreen messages), maps text offsets back to the UIA elements, and
   preserves the caret when the document refreshes. The custom tree interceptor
   supplies NVDA's standard quick-navigation keys and focus-mode switching.
+  Text blocks use NVDA's static-text role so touch exploration and field
+  rendering do not fail. Normal interceptor scripts have docstrings so NVDA
+  does not treat them as pass-through scripts; synthetic two-finger scroll
+  flicks from NaturalTwoFingerScrolling are bound to a no-op in browse mode so
+  they do not fall into NVDA's pass-through fallback error.
 - Input-mode handling: the prompt and search fields report editable state and
   are exposed as edit-field blocks in the document. Enter activates the block
   at the virtual caret (not the first control), switches to focus mode with

@@ -204,7 +204,6 @@ class StreamWatcher:
 			text = (text or "").strip()
 			if not text:
 				continue
-			log.info("OpenCodeDesktopNVDA: stream announce %s: %s", kind, text[:100])
 			if kind == "status":
 				if not self._firstStatusLogged:
 					self._firstStatusLogged = True

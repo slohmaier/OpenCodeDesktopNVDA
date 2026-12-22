@@ -119,7 +119,15 @@ and blocks automation.
   `windowHandle`/`force=True`. Keep `caretOffset` synchronized when a collapsed
   selection is set (`setSelection`), otherwise Enter activates block 0 (the
   OpenCode menu button). `script_disablePassThrough` leaves input mode and
-  forwards Escape to OpenCode after the mode switch.
+  forwards Escape to OpenCode after the mode switch. Text blocks must use
+  `controlTypes.Role.STATICTEXT` (there is no `Role.TEXT`). Scripts that do not
+  pass a gesture through need a docstring; NVDA treats scripts without a
+  docstring as intercepted command scripts and can queue following unbound
+  gestures into a `gesture.send()` lambda. Bind `ts(browse):2finger_flick*` to
+  `ignoreTouchFlick` so NaturalTwoFingerScrolling's synthetic flicks do not hit
+  that fallback in browse mode. `_line_rects` caches text-pattern line
+  rectangles per window and element name for `LINE_RECT_CACHE_TTL` (2 s) so
+  Mouse Echo mouse moves do not repeat UIA queries.
 - Streaming: UIA event handlers were tested with temporary diagnostics
   (`event_nameChange`, `event_textChange`, `event_valueChange`,
   `event_stateChange`, `event_liveRegionChange`, notifications); OpenCode

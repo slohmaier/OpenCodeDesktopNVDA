@@ -243,24 +243,42 @@ def _text_pattern(obj):
 		return None
 
 
+_lineRectCache = {}
+LINE_RECT_CACHE_TTL = 2.0
+
+
 def _line_rects(obj, pattern):
+	now = time.time()
+	key = None
+	try:
+		name = getattr(obj, "name", "") or ""
+		key = (getattr(obj, "windowHandle", 0), name)
+		cached = _lineRectCache.get(key)
+		if cached is not None and now - cached["time"] < LINE_RECT_CACHE_TTL:
+			return cached["rects"]
+	except Exception:
+		key = None
+	rects = []
 	try:
 		document_range = _attr(pattern, ("DocumentRange", "documentRange"))
 		if callable(document_range):
 			document_range = document_range()
 		values = _call(document_range, ("GetBoundingRectangles", "getBoundingRectangles"))
 		rects = geometry.parse_rects(values)
-		if rects:
-			return rects
 	except Exception:
-		pass
-	try:
-		rect = geometry.normalize_rect(_attr(obj, ("location", "Location")))
-		if rect:
-			return [rect]
-	except Exception:
-		pass
-	return []
+		rects = []
+	if not rects:
+		try:
+			rect = geometry.normalize_rect(_attr(obj, ("location", "Location")))
+			if rect:
+				rects = [rect]
+		except Exception:
+			rects = []
+	if key is not None:
+		if len(_lineRectCache) >= 64:
+			_lineRectCache.clear()
+		_lineRectCache[key] = {"time": now, "rects": rects}
+	return rects
 
 
 def _text_at_point(obj, pattern, x, y):
@@ -519,18 +537,23 @@ class AppModule(appModuleHandler.AppModule):
 			log.exception("OpenCodeDesktopNVDA: overlay selection failed")
 
 	def script_nextTabStop(self, gesture):
+		"""Moves to the next tab stop."""
 		self.moveTabStop(1, gesture)
 
 	def script_previousTabStop(self, gesture):
+		"""Moves to the previous tab stop."""
 		self.moveTabStop(-1, gesture)
 
 	def script_nextMessage(self, gesture):
+		"""Moves to the next message."""
 		self.moveMessage(1, gesture)
 
 	def script_previousMessage(self, gesture):
+		"""Moves to the previous message."""
 		self.moveMessage(-1, gesture)
 
 	def script_focusEntryField(self, gesture):
+		"""Moves focus to the prompt entry field."""
 		self.focusEntryField(gesture)
 
 	def moveMessage(self, direction, gesture, force=False, windowHandle=None):

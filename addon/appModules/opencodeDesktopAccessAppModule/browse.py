@@ -28,7 +28,7 @@ def _block_role(block):
 		return controlTypes.Role.EDITABLETEXT
 	if kind == "tab":
 		return controlTypes.Role.TAB
-	return controlTypes.Role.TEXT
+	return controlTypes.Role.STATICTEXT
 
 
 class OpenCodeTextInfo(BrowseModeDocumentTextInfo, textInfos.offsets.OffsetsTextInfo):
@@ -213,6 +213,10 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 	__gestures = {
 		"kb:m": "nextMessage",
 		"kb:shift+m": "previousMessage",
+		"ts(browse):2finger_flickUp": "ignoreTouchFlick",
+		"ts(browse):2finger_flickDown": "ignoreTouchFlick",
+		"ts(browse):2finger_flickLeft": "ignoreTouchFlick",
+		"ts(browse):2finger_flickRight": "ignoreTouchFlick",
 	}
 
 	def __init__(self, rootNVDAObject):
@@ -356,6 +360,7 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 			return None
 
 	def script_nextMessage(self, gesture):
+		"""Moves to the next message in browse mode."""
 		appModule = self._appModule()
 		if appModule is not None and hasattr(appModule, "moveMessage"):
 			appModule.moveMessage(1, gesture, force=True, windowHandle=self.windowHandle)
@@ -363,8 +368,13 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 			gesture.send()
 
 	def script_previousMessage(self, gesture):
+		"""Moves to the previous message in browse mode."""
 		appModule = self._appModule()
 		if appModule is not None and hasattr(appModule, "moveMessage"):
 			appModule.moveMessage(-1, gesture, force=True, windowHandle=self.windowHandle)
 		else:
 			gesture.send()
+
+	def script_ignoreTouchFlick(self, gesture):
+		"""Ignores synthetic two-finger scroll flicks emitted by NaturalTwoFingerScrolling."""
+		pass
