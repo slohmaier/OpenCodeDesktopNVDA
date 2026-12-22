@@ -16,11 +16,11 @@ addon_info = {
 	# Translators: Long description to be shown for this add-on on add-on information from add-ons manager
 	"addon_description": _(
 		"""Accessibility improvements for the OpenCode Desktop 2.6.x Rune UI.
-Fixes NVDA Mouse Echo over message text, adds Tab and Shift+Tab navigation in session, start/home and settings views, m and Shift+m for complete message and section navigation, and e to focus the entry field of the current view."""
+Fixes NVDA Mouse Echo over message text and touch exploration, adds browse mode with quick navigation, input mode for the prompt and search fields, complete message navigation with m and Shift+m, and live announcements for streaming statuses, thoughts and responses. Works with NaturalTwoFingerScrolling for touch scrolling."""
 	),
 	# Translators: Changelog shown for this add-on in the add-on store.
 	"addon_changelog": _(
-		"""0.2.0: App module moved to the unique module name opencodeDesktopAccessAppModule and mapped to opencode-desktop by a small global plugin, so this add-on takes precedence when both it and OpenCode NVDA are installed. An opencode-desktop shim lets NVDA load the app module before global plugins when OpenCode Desktop is already focused at startup; the global plugin also refreshes a stale app module and attaches to running processes.
+		"""0.2.0: Browse mode with quick navigation and focus-mode input for prompt and search fields; Escape leaves input mode and reaches OpenCode; complete message navigation with m and Shift+m. Streaming watcher announces status changes, expands Thought blocks and speaks thought and response text without duplicates. Mouse Echo fixes for the Rune UIA tree and touch exploration, line-rectangle caching, non-blocking point lookup, throttled background polling, and a no-op binding for NaturalTwoFingerScrolling's synthetic flicks. App module moved to opencodeDesktopAccessAppModule with shim and global plugin alias; tested with NVDA 2026.3.3 and OpenCode Desktop 2.6.4/2.6.6.
 0.1.0: Initial release. Mouse Echo over message text; Tab and Shift+Tab navigation in session, start/home and settings views; m and Shift+m for complete messages; e to focus the entry field. Tested with OpenCode Desktop 2.6.4 (2.6.6 UIA probed)."""
 	),
 	"addon_version": "0.2.0",

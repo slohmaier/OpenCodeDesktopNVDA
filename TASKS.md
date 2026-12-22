@@ -2,6 +2,13 @@
 
 ## Done
 
+- 2026-12-22: Prepared 0.2.0 release metadata: updated manifest description
+  and 0.2.0 changelog for browse mode, input mode, streaming, Mouse Echo fixes,
+  touch integration and module rename; submission pre-check now records 35
+  tests. 35 tests pass. Package `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 30820
+  bytes, SHA256
+  `3fbcf692fdde833a03d5380d3e74250cbcae573a2fb7db50ecdb7e99ffb3b7c1`.
+
 - 2026-12-22: Updated README with NaturalTwoFingerScrolling touch-scrolling
   integration and compatibility note. 35 tests pass. Package
   `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 30504 bytes, SHA256
