@@ -90,6 +90,14 @@ and blocks automation.
 - NVDA loads one app module per process. If OpenCode NVDA is installed too, the
   registered alias makes this add-on take precedence; both cannot be active
   together.
+- On OpenCode Desktop 2.6.6, NVDA resolves the window under the pointer as an
+  IAccessible `Groupbox`, not a UIA object. `RunePointRedirectMixin` is added
+  to non-UIA objects in RuneWindow so they also redirect points into the named
+  UIA elements; keep this alongside RuneWindowObject.
+- The OpenCode prompt is a UIA ComboBox (`prompt`, also `q-input`,
+  `search-input`, `settings-search-input`). `RuneWindowObject` adds
+  `State.EDITABLE` for these IDs so NVDA's edit-controls-only typing echo
+  speaks typed characters.
 - Rune's UIA provider returns generic unnamed groups such as `knobs-layer`
   (2.6.4) or `overlay-target-popovers` (2.6.6) from UIA `ElementFromPoint`,
   even though named Text elements exist in the UIA tree with valid bounding

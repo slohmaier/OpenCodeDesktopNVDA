@@ -39,9 +39,9 @@ https://github.com/slohmaier/OpenCodeDesktopNVDA/releases/tag/v0.1.0
 
 ## Compatibility
 
-Tested with NVDA 2026.3.2 and unpatched OpenCode Desktop 2.6.4; the OpenCode
-Desktop 2.6.6 layout was checked. Requires NVDA 2026.3.0 or later. A future
-OpenCode Desktop UI change may require an add-on update.
+Tested with NVDA 2026.3.2 / 2026.3.3 and unpatched OpenCode Desktop 2.6.4 and
+2.6.6. Requires NVDA 2026.3.0 or later. A future OpenCode Desktop UI change
+may require an add-on update.
 
 ## Building
 

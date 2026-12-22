@@ -28,7 +28,7 @@ Fixes NVDA Mouse Echo over message text, adds Tab and Shift+Tab navigation in se
 	"addon_url": "https://github.com/slohmaier/OpenCodeDesktopNVDA",
 	"addon_docFileName": "readme.html",
 	"addon_minimumNVDAVersion": "2026.3.0",
-	"addon_lastTestedNVDAVersion": "2026.3.2",
+	"addon_lastTestedNVDAVersion": "2026.3.3",
 	"addon_updateChannel": None,
 }
 

@@ -35,7 +35,8 @@ QUERY_TIMEOUT = 0.5
 
 _elementCache = {}
 _firstResolutionLogged = False
-_firstTypedLogged = False
+
+_EDITABLE_ENTRY_IDS = frozenset({"prompt", "q-input", "search-input", "settings-search-input"})
 
 _OVERLAY_ROLES = {
 	getattr(controlTypes.Role, name)
@@ -349,16 +350,36 @@ def _focus_message(target, window_handle):
 		log.exception("OpenCodeDesktopNVDA: could not speak message target")
 
 
-class RuneWindowObject(UIAObject):
-	def objectFromPointRedirect(self, x, y):
-		try:
-			element = _find_element_at_point(self.windowHandle, x, y)
-			if not element:
-				return None
-			return UIAObject(windowHandle=self.windowHandle, UIAElement=element)
-		except Exception:
-			log.debugWarning("OpenCodeDesktopNVDA: redirect failed", exc_info=True)
+def _redirect_from_point(window_handle, x, y):
+	try:
+		element = _find_element_at_point(window_handle, x, y)
+		if not element:
 			return None
+		return UIAObject(windowHandle=window_handle, UIAElement=element)
+	except Exception:
+		log.debugWarning("OpenCodeDesktopNVDA: redirect failed", exc_info=True)
+		return None
+
+
+class RunePointRedirectMixin:
+	def objectFromPointRedirect(self, x, y):
+		return _redirect_from_point(self.windowHandle, x, y)
+
+
+class RuneWindowObject(UIAObject):
+	def _get_states(self):
+		states = super()._get_states()
+		try:
+			automation_id = str(_cached_value(self.UIAElement, AUTOMATION_ID_PROPERTY) or "")
+		except Exception:
+			automation_id = ""
+		if automation_id in _EDITABLE_ENTRY_IDS:
+			states.add(controlTypes.State.EDITABLE)
+			states.discard(controlTypes.State.READONLY)
+		return states
+
+	def objectFromPointRedirect(self, x, y):
+		return _redirect_from_point(self.windowHandle, x, y)
 
 	def event_mouseMove(self, x, y):
 		global _firstResolutionLogged
@@ -398,13 +419,6 @@ class RuneWindowObject(UIAObject):
 		except Exception:
 			log.exception("OpenCodeDesktopNVDA: mouse echo failed")
 
-	def event_typedCharacter(self, ch):
-		global _firstTypedLogged
-		if not _firstTypedLogged:
-			_firstTypedLogged = True
-			log.info("OpenCodeDesktopNVDA: first typed character event: %r", ch)
-		super().event_typedCharacter(ch)
-
 
 class AppModule(appModuleHandler.AppModule):
 	__gestures = {
@@ -428,9 +442,13 @@ class AppModule(appModuleHandler.AppModule):
 
 	def chooseNVDAObjectOverlayClasses(self, obj, clsList):
 		try:
-			if isinstance(obj, UIAObject) and _is_target_object(obj):
+			if not _is_target_object(obj):
+				return
+			if isinstance(obj, UIAObject):
 				if RuneWindowObject not in clsList:
 					clsList.insert(0, RuneWindowObject)
+			elif RunePointRedirectMixin not in clsList:
+				clsList.insert(0, RunePointRedirectMixin)
 		except Exception:
 			log.exception("OpenCodeDesktopNVDA: overlay selection failed")
 

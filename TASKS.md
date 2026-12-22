@@ -2,6 +2,18 @@
 
 ## Done
 
+- 2026-12-22: Diagnosed OpenCode Desktop 2.6.6 + NVDA 2026.3.3 regressions.
+  (1) Mouse Echo: NVDA resolves the window under the pointer as
+  `NVDAObjects.IAccessible.Groupbox` (IAccessible) with empty name, so the
+  UIA-only overlay never ran. Added `RunePointRedirectMixin` for non-UIA
+  objects in RuneWindow so `objectFromPointRedirect` redirects points to named
+  UIA elements. (2) Typing echo: `event_typedCharacter` reached
+  `RuneWindowObject`, but NVDA `speakTypedCharacters=1` (edit controls only)
+  skipped it because the prompt ComboBox had no `State.EDITABLE`. Added
+  `State.EDITABLE` (and cleared `READONLY`) for `prompt`, `q-input`,
+  `search-input`, `settings-search-input` in `RuneWindowObject._get_states`.
+  Removed temporary diagnostics after verification.
+
 - 2026-12-22: Added `addon/appModules/opencode-desktop/__init__.py` shim that
   re-exports `AppModule` from `opencodeDesktopAccessAppModule`, so NVDA loads
   the app module through the normal executable-name lookup on startup before
@@ -49,6 +61,14 @@
   focus for controls and NVDA focus plus speech for message blocks.
 
 ## Verified
+
+- 2026-12-22: OpenCode Desktop 2.6.6 + NVDA 2026.3.3 verification after
+  Groupbox redirect and editable-state fixes: typed characters reach
+  `event_typedCharacter` on `aid=prompt` with `State.EDITABLE` in states;
+  Mouse Echo log shows `first mouse text resolved: OpenCodeDesktopNVDA
+  appstore comparison`; 25 unit tests pass. Package `OpenCodeDesktopNVDA-0.2.0.nvda-addon`
+  rebuilt and installed, 15176 bytes, SHA256
+  `2edbcc5768af4ddd7b7794923fd42c74c2df492698dd923a38053d0589c110b9`.
 
 - 2026-12-22: OpenCode Desktop 2.6.6 + NVDA 2026.3.3 cold-start check with
   OpenCode Desktop focused before NVDA start: log shows
