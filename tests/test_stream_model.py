@@ -86,6 +86,19 @@ def test_multiple_statuses_announce_only_new_names():
 	assert outcome["announcements"] == [("status", "Waiting for shell")]
 
 
+def test_primary_status_change_from_working_to_thinking_announced():
+	working = status_items("Working")
+	working.append(item(2, "Waiting for shell", "a", rect=(10, 25, 150, 20)))
+	thinking = status_items("Thinking")
+	thinking.append(item(2, "Waiting for shell", "a", rect=(10, 25, 150, 20)))
+	tracker = stream_model.StreamTracker()
+	tracker.process(snapshot(working))
+	outcome = tracker.process(snapshot(thinking))
+	assert outcome["announcements"] == [("status", "Thinking")]
+	outcome = tracker.process(snapshot(working))
+	assert outcome["announcements"] == [("status", "Working")]
+
+
 def test_new_collapsed_thought_requests_expand_then_speaks_delta():
 	tracker = stream_model.StreamTracker()
 	tracker.process(snapshot([]))

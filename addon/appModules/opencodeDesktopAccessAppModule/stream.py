@@ -1,3 +1,4 @@
+import ctypes
 import threading
 import time
 
@@ -22,7 +23,26 @@ from . import (
 from .stream_model import StreamTracker, build_stream_snapshot
 
 POLL_INTERVAL = 0.4
+BACKGROUND_POLL_INTERVAL = 1.5
 QUERY_TIMEOUT = 0.8
+
+_user32 = ctypes.WinDLL("user32", use_last_error=True)
+_user32.GetForegroundWindow.restype = ctypes.c_void_p
+_user32.GetAncestor.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+_user32.GetAncestor.restype = ctypes.c_void_p
+_GA_ROOT = 2
+
+
+def _isWindowForeground(window_handle):
+	try:
+		foreground = _user32.GetForegroundWindow()
+		if not foreground:
+			return False
+		if foreground == window_handle:
+			return True
+		return _user32.GetAncestor(foreground, _GA_ROOT) == window_handle
+	except Exception:
+		return False
 
 
 def _collect_items(window_handle):
@@ -122,7 +142,11 @@ class StreamWatcher:
 		log.info("OpenCodeDesktopNVDA: stream watcher stopped")
 
 	def _run(self):
-		while not self._stopEvent.wait(POLL_INTERVAL):
+		while True:
+			foreground = _isWindowForeground(self._windowHandle)
+			interval = POLL_INTERVAL if foreground else BACKGROUND_POLL_INTERVAL
+			if self._stopEvent.wait(interval):
+				return
 			self._pollOnce()
 
 	def _pollOnce(self):

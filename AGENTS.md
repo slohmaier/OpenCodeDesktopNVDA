@@ -132,12 +132,20 @@ and blocks automation.
   are `th-msg_*` with `trigger` button names starting "Thought"; assistant
   containers match `^t-msg_[A-Za-z0-9]+-\d+$`; text blocks match `^b\d+$`.
   Statuses are visible `aid=a` text items inside `status*` groups, announced
-  individually when newly appearing; a new reasoning container announces
-  Thinking if the status set does not already include it. When a container ID
+  individually when newly appearing; a change of the first/primary status
+  (for example Working to Thinking) is announced even if that name appeared
+  earlier. A new reasoning container announces Thinking if the status list
+  does not already include it. When a container ID
   is replaced, text that starts with the removed container's text is treated
   as a continuation and only the delta is spoken, preventing duplicate
   message reading. Speech runs on the main thread only when the foreground
-  process is the OpenCode process.
+  process is the OpenCode process. Polling uses 0.4 s in foreground and 1.5 s
+  in background (state still updates silently). Point lookup
+  (`_find_element_at_point`) must never block the main thread: it answers from
+  `_elementCache` immediately and refreshes via `_refreshPointCacheAsync` on a
+  daemon thread; `_get_document_items` primes `_elementCache` from the browse
+  document. Other add-ons such as NaturalTwoFingerScrolling call
+  `objectFromPoint` for their scroll indicator.
 - Menus/popups: UIA menus are visible while the OpenCode application menu is
   open (`popup-menu`, `popup-item-app-menu-*`); existing `has_overlay` keeps
   message navigation native then and browse mode inherits NVDA focus mode.

@@ -102,8 +102,9 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   text-change or live-region events for streaming content, so a background UIA
   watcher polls the OpenCode tree while the app is running. It tracks visible
   status texts inside the status container and announces each new label such
-  as Thinking, Working or Waiting for shell. When a new reasoning block
-  appears, it announces Thinking even if the status bar says Working, expands
+  as Thinking, Working or Waiting for shell, including changes of the primary
+  status such as Working to Thinking. When a new reasoning block appears, it
+  announces Thinking even if the status bar says Working, expands
   the collapsed "Thought" trigger via UIA ExpandCollapsePattern so the
   reasoning text becomes available, and speaks the thought text as it grows.
   It also diffs assistant response blocks by container ID and speaks only the
@@ -112,6 +113,11 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   message is not read twice. The first snapshot after startup is a silent
   baseline, so existing history is not replayed; updates are also skipped
   while OpenCode is not in the foreground and the baseline is updated silently.
+  Polling slows down while OpenCode is in the background. The point lookup used
+  by Mouse Echo and other add-ons never blocks the NVDA main thread: it answers
+  from the cached UIA element list immediately and refreshes that cache
+  asynchronously, so scrolling add-ons such as NaturalTwoFingerScrolling are
+  not stalled.
 - Native overlays: when menus, dialogs or popups are open, the add-on falls
   back to native handling and does not hijack Tab or point navigation. The
   OpenCode application menu is a custom top-left "OpenCode menu" button, not a

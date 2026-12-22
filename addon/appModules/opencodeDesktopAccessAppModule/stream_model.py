@@ -140,7 +140,7 @@ def _delta(old, new):
 class StreamTracker:
 	def __init__(self):
 		self.initialized = False
-		self.statuses = set()
+		self.statuses = []
 		self.reasoning = {}
 		self.assistant = {}
 		self.expandRequested = set()
@@ -157,7 +157,7 @@ class StreamTracker:
 		assistant_list = snapshot.get("assistant") or []
 		if not self.initialized:
 			self.initialized = True
-			self.statuses = set(statuses)
+			self.statuses = list(statuses)
 			for entry in reasoning_list:
 				self.reasoning[entry["id"]] = entry.get("text") or ""
 			for entry in assistant_list:
@@ -173,10 +173,18 @@ class StreamTracker:
 					expand.append(latest["id"])
 			return {"announcements": announcements, "expand": expand}
 
-		for name in statuses:
-			if name not in self.statuses:
-				announcements.append(("status", name))
-		self.statuses = set(statuses)
+		previousStatuses = list(self.statuses)
+		newStatusNames = [name for name in statuses if name not in previousStatuses]
+		for name in newStatusNames:
+			announcements.append(("status", name))
+		if (
+			statuses
+			and previousStatuses
+			and statuses[0] != previousStatuses[0]
+			and statuses[0] not in newStatusNames
+		):
+			announcements.append(("status", statuses[0]))
+		self.statuses = list(statuses)
 
 		seen_reasoning = set()
 		removed_reasoning_texts = [

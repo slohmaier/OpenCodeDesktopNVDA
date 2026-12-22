@@ -2,6 +2,16 @@
 
 ## Done
 
+- 2026-12-22: Fixed main-thread stalls affecting NaturalTwoFingerScrolling:
+  `_find_element_at_point` now answers from cached UIA items and refreshes the
+  point cache asynchronously instead of waiting up to 0.5 s on the NVDA main
+  thread; `_get_document_items` primes the point cache. Stream watcher polls
+  0.4 s in foreground and 1.5 s in background (still updating baseline).
+  Announced primary status changes (Working to Thinking) even when the new
+  name appeared before. Added status transition test; 35 tests pass. Package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 29629 bytes, SHA256
+  `9c977015dfb32ebc11abcb805e5aa8b6cd0b40d4e05cd86a57e710b320f7202e`.
+
 - 2026-12-22: Tested UIA event handlers for streaming; OpenCode Desktop 2.6.6
   emitted only a shell `UIA_notification` event, so the polling watcher stays.
   Fixed duplicate message reading on replaced containers by continuation

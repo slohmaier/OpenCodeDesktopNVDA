@@ -35,6 +35,7 @@ QUERY_TIMEOUT = 0.5
 
 _elementCache = {}
 _documentCache = {}
+_pointRefreshInFlight = set()
 DOCUMENT_CACHE_TTL = 0.4
 _firstResolutionLogged = False
 
@@ -191,7 +192,34 @@ def _get_document_items(window_handle, force=False):
 		return cached["items"]
 	items = _fetch_items(window_handle, min_dimension=1)
 	_documentCache[window_handle] = {"time": now, "items": items}
+	_elementCache[window_handle] = {
+		"time": now,
+		"items": [
+			item for item in items if item["rect"][2] >= 2 and item["rect"][3] >= 2
+		],
+	}
 	return items
+
+
+def _refreshPointCacheAsync(window_handle):
+	if window_handle in _pointRefreshInFlight:
+		return
+	_pointRefreshInFlight.add(window_handle)
+
+	def runner():
+		try:
+			items = _fetch_items(window_handle)
+			_elementCache[window_handle] = {"time": time.time(), "items": items}
+		except Exception:
+			pass
+		finally:
+			_pointRefreshInFlight.discard(window_handle)
+
+	threading.Thread(
+		target=runner,
+		name="OpenCodeDesktopNVDA-point-cache",
+		daemon=True,
+	).start()
 
 
 def _find_element_at_point(window_handle, x, y):
@@ -199,11 +227,12 @@ def _find_element_at_point(window_handle, x, y):
 		return None
 	now = time.time()
 	cached = _elementCache.get(window_handle)
-	items = _get_items(window_handle)
+	if cached is None or now - cached["time"] >= CACHE_TTL:
+		_refreshPointCacheAsync(window_handle)
+	items = cached["items"] if cached is not None else []
 	candidate = geometry.choose_candidate(items, x, y)
 	if candidate is None and (cached is None or now - cached["time"] >= EMPTY_CACHE_TTL):
-		items = _get_items(window_handle, force=True)
-		candidate = geometry.choose_candidate(items, x, y)
+		_refreshPointCacheAsync(window_handle)
 	return candidate["element"] if candidate else None
 
 
