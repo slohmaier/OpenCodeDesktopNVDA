@@ -4,6 +4,15 @@ An NVDA add-on for OpenCode Desktop 2.6.x. It makes the unpatched app usable
 with NVDA and Mouse Echo, without changing OpenCode or requiring an OpenCode
 plugin.
 
+## Motivation
+
+I built this add-on for two main reasons:
+
+- OpenCode Desktop streams responses continuously as they appear, and I want
+  that ongoing stream to be readable with NVDA while it arrives.
+- I explore the OpenCode Desktop window by touch, so Mouse Echo needs to work
+  properly and read the text under the pointer or finger.
+
 ## Features
 
 - Mouse Echo: moving the mouse over message text reads the text under the
