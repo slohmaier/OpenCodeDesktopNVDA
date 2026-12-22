@@ -81,9 +81,10 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   preserves the caret when the document refreshes. The custom tree interceptor
   supplies NVDA's standard quick-navigation keys and focus-mode switching.
 - Input-mode handling: the prompt and search fields report editable state and
-  are exposed as edit-field blocks in the document. Enter activates an edit
-  field, switches to focus mode with NVDA's mode-change sound, and Escape
-  returns to browse mode.
+  are exposed as edit-field blocks in the document. Enter activates the block
+  at the virtual caret (not the first control), switches to focus mode with
+  NVDA's mode-change sound, and Escape returns to browse mode and forwards
+  Escape to OpenCode so the application's own Escape handling also runs.
 - Complete messages in browse mode: `m` and `Shift+m` use the add-on's message
   grouping directly instead of relying on the focused object, so they work
   while browsing.

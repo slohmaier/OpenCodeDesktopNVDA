@@ -109,7 +109,10 @@ and blocks automation.
   out of AppModule while the interceptor is active, because AppModule gestures
   override interceptor quick-nav gestures (`e`, Tab, `m`). The interceptor
   owns `kb:m`/`kb:shift+m` and delegates to `AppModule.moveMessage` with
-  `windowHandle`/`force=True`.
+  `windowHandle`/`force=True`. Keep `caretOffset` synchronized when a collapsed
+  selection is set (`setSelection`), otherwise Enter activates block 0 (the
+  OpenCode menu button). `script_disablePassThrough` leaves input mode and
+  forwards Escape to OpenCode after the mode switch.
 - Menus/popups: UIA menus are visible while the OpenCode application menu is
   open (`popup-menu`, `popup-item-app-menu-*`); existing `has_overlay` keeps
   message navigation native then and browse mode inherits NVDA focus mode.

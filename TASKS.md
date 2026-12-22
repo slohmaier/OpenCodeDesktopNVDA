@@ -2,6 +2,14 @@
 
 ## Done
 
+- 2026-12-22: Fixed browse-mode caret synchronization and input-mode Escape:
+  collapsed selection now updates `caretOffset` so `e` + Enter focuses the
+  prompt instead of activating the first block (OpenCode menu button);
+  `script_disablePassThrough` leaves input mode and forwards Escape to
+  OpenCode. Verified focused element after Enter is `prompt`, no OpenCode menu
+  opens, and `b` after Escape navigates in browse mode without typing into the
+  prompt.
+
 - 2026-12-22: Implemented full browse-mode integration. Added
   `browse_model.py` (pure UIA document model), `browse.py`
   (`OpenCodeTextInfo`, `OpenCodeBrowseModeTreeInterceptor`) and root overlay
@@ -15,8 +23,8 @@
   `moveMessage` with explicit window handle and force flag, and respect open
   menus. Moved input-mode sounds to NVDA's standard focus/browse pass-through
   reporting. Added `tests/test_browse_model.py` (28 tests pass). Package
-  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 22836 bytes, SHA256
-  `de809e9624b8d297b303a81e56cda553bd9ea20d376080b26b4e776b942b3de7`.
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 23008 bytes, SHA256
+  `12deefb4ef7d042726864c69b56f342fb5217351f517c7ed2f9192062dfcd580`.
 
 - 2026-12-22: Diagnosed OpenCode Desktop 2.6.6 + NVDA 2026.3.3 regressions.
   (1) Mouse Echo: NVDA resolves the window under the pointer as

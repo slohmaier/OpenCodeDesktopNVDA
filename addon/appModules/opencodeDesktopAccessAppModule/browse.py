@@ -292,6 +292,8 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 		length = len(self.model.text)
 		self.selectionStart = max(0, min(int(start), length))
 		self.selectionEnd = max(0, min(int(end), length))
+		if self.selectionStart == self.selectionEnd:
+			self.caretOffset = max(0, min(self.selectionStart, max(length - 1, 0)))
 
 	def object_for_block(self, block):
 		key = block["key"]
@@ -334,6 +336,14 @@ class OpenCodeBrowseModeTreeInterceptor(BrowseModeDocumentTreeInterceptor):
 				continue
 			info = self.makeTextInfo(Offsets(block["start"], block["end"]))
 			yield OpenCodeQuickNavItem(itemType, self, info)
+
+	def script_disablePassThrough(self, gesture):
+		wasPassThrough = self.passThrough
+		super().script_disablePassThrough(gesture)
+		if wasPassThrough and not self.passThrough:
+			gesture.send()
+
+	script_disablePassThrough.ignoreTreeInterceptorPassThrough = True
 
 	def _appModule(self):
 		try:
