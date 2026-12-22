@@ -2,6 +2,22 @@
 
 ## Done
 
+- 2026-12-22: Implemented full browse-mode integration. Added
+  `browse_model.py` (pure UIA document model), `browse.py`
+  (`OpenCodeTextInfo`, `OpenCodeBrowseModeTreeInterceptor`) and root overlay
+  `RuneRootObject` exposing `treeInterceptorClass`. Verified live: interceptor
+  created at startup; Escape leaves input mode (`passThrough=False`); `b`/`h`
+  quick navigation moves to buttons/headings; `e` moves to the prompt edit
+  block; Enter activates the prompt and enters focus mode (`passThrough=True`);
+  Escape returns to browse mode; `m` jumps complete messages when no UIA
+  overlay menu is open. Removed conflicting AppModule gestures so interceptor
+  quick-navigation keys (`e`, Tab, `m`) take effect; `m`/`Shift+m` delegate to
+  `moveMessage` with explicit window handle and force flag, and respect open
+  menus. Moved input-mode sounds to NVDA's standard focus/browse pass-through
+  reporting. Added `tests/test_browse_model.py` (28 tests pass). Package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 22836 bytes, SHA256
+  `de809e9624b8d297b303a81e56cda553bd9ea20d376080b26b4e776b942b3de7`.
+
 - 2026-12-22: Diagnosed OpenCode Desktop 2.6.6 + NVDA 2026.3.3 regressions.
   (1) Mouse Echo: NVDA resolves the window under the pointer as
   `NVDAObjects.IAccessible.Groupbox` (IAccessible) with empty name, so the
@@ -61,6 +77,15 @@
   focus for controls and NVDA focus plus speech for message blocks.
 
 ## Verified
+
+- 2026-12-22: Browse-mode verification with synthetic keys and NVDA log on
+  OpenCode Desktop 2.6.6 / NVDA 2026.3.3: startup interceptor created; Escape
+  switched passThrough from True to False; `e` quick navigation found Prompt;
+  Enter switched passThrough back to True; Escape returned to False; `b` moved
+  to Home button; `h` moved to the document heading; `m` logged
+  `first complete message target` after closing the OpenCode application menu
+  overlay. AppModule gesture conflicts were removed and verified. Full
+  screen-reader listen pass by user still pending.
 
 - 2026-12-22: OpenCode Desktop 2.6.6 + NVDA 2026.3.3 verification after
   Groupbox redirect and editable-state fixes: typed characters reach
@@ -126,6 +151,11 @@
   submitted, submission is reserved for the maintainer.
 
 ## Open
+
+- After browse mode is verified, announce thinking/streaming state changes
+  (for example the timeline status text "Thinking", progress updates and
+  appended response text) through the browse-mode/interceptor event handling
+  or a throttled UIA watcher, without interrupting reading position.
 
 - Maintainer action: create the GitHub release `v0.2.0` with asset
   `OpenCodeDesktopNVDA-0.2.0.nvda-addon` in

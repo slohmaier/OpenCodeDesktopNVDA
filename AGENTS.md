@@ -46,6 +46,11 @@ and blocks automation.
 - `addon/appModules/opencodeDesktopAccessAppModule/navigation.py` - pure target
   building and Tab index helpers for message blocks and controls, covered by
   tests.
+- `addon/appModules/opencodeDesktopAccessAppModule/browse_model.py` - pure
+  virtual document model built from OpenCode UIA items, covered by tests.
+- `addon/appModules/opencodeDesktopAccessAppModule/browse.py` - NVDA
+  OpenCodeTextInfo and OpenCodeBrowseModeTreeInterceptor for browse mode,
+  quick navigation, focus/input mode and `m`/`Shift+m` message navigation.
 - `tests/` - pytest unit tests for the pure modules.
 - `submission/` - NVDA Add-on Store submission policy and per-release packets
   (form values, release URL, SHA256 checksum).
@@ -98,6 +103,19 @@ and blocks automation.
   `search-input`, `settings-search-input`). `RuneWindowObject` adds
   `State.EDITABLE` for these IDs so NVDA's edit-controls-only typing echo
   speaks typed characters.
+- Browse mode: `RuneRootObject` exposes `OpenCodeBrowseModeTreeInterceptor`
+  through `treeInterceptorClass`; the interceptor builds a virtual document
+  from `_get_document_items(..., min_dimension=1)`. Keep app-level gestures
+  out of AppModule while the interceptor is active, because AppModule gestures
+  override interceptor quick-nav gestures (`e`, Tab, `m`). The interceptor
+  owns `kb:m`/`kb:shift+m` and delegates to `AppModule.moveMessage` with
+  `windowHandle`/`force=True`.
+- Menus/popups: UIA menus are visible while the OpenCode application menu is
+  open (`popup-menu`, `popup-item-app-menu-*`); existing `has_overlay` keeps
+  message navigation native then and browse mode inherits NVDA focus mode.
+  The menu is reachable through the "OpenCode menu" `app-menu` button via
+  browse button quick-nav (`b`); single Alt is not bindable as an NVDA script
+  gesture (modifier-only gestures are ignored by NVDA).
 - Rune's UIA provider returns generic unnamed groups such as `knobs-layer`
   (2.6.4) or `overlay-target-popovers` (2.6.6) from UIA `ElementFromPoint`,
   even though named Text elements exist in the UIA tree with valid bounding

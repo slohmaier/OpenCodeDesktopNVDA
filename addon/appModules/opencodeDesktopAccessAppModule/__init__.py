@@ -34,6 +34,8 @@ EMPTY_CACHE_TTL = 0.05
 QUERY_TIMEOUT = 0.5
 
 _elementCache = {}
+_documentCache = {}
+DOCUMENT_CACHE_TTL = 0.4
 _firstResolutionLogged = False
 
 _EDITABLE_ENTRY_IDS = frozenset({"prompt", "q-input", "search-input", "settings-search-input"})
@@ -93,7 +95,7 @@ def _is_target_object(obj):
 		return False
 
 
-def _fetch_items(window_handle):
+def _fetch_items(window_handle, min_dimension=2):
 	result = {}
 	done = threading.Event()
 
@@ -137,7 +139,7 @@ def _fetch_items(window_handle):
 					if rect is None:
 						continue
 					left, top, width, height = rect
-					if width < 2 or height < 2:
+					if width < min_dimension or height < min_dimension:
 						continue
 					control_type = _cached_value(element, CONTROL_TYPE_PROPERTY)
 					offscreen = bool(_cached_value(element, OFFSCREEN_PROPERTY))
@@ -179,6 +181,16 @@ def _get_items(window_handle, force=False):
 		return cached["items"]
 	items = _fetch_items(window_handle)
 	_elementCache[window_handle] = {"time": now, "items": items}
+	return items
+
+
+def _get_document_items(window_handle, force=False):
+	now = time.time()
+	cached = _documentCache.get(window_handle)
+	if not force and cached is not None and now - cached["time"] < DOCUMENT_CACHE_TTL:
+		return cached["items"]
+	items = _fetch_items(window_handle, min_dimension=1)
+	_documentCache[window_handle] = {"time": now, "items": items}
 	return items
 
 
@@ -420,15 +432,14 @@ class RuneWindowObject(UIAObject):
 			log.exception("OpenCodeDesktopNVDA: mouse echo failed")
 
 
-class AppModule(appModuleHandler.AppModule):
-	__gestures = {
-		"kb:tab": "nextTabStop",
-		"kb:shift+tab": "previousTabStop",
-		"kb:m": "nextMessage",
-		"kb:shift+m": "previousMessage",
-		"kb:e": "focusEntryField",
-	}
+class RuneRootObject(RuneWindowObject):
+	def _get_treeInterceptorClass(self):
+		from . import browse
 
+		return browse.OpenCodeBrowseModeTreeInterceptor
+
+
+class AppModule(appModuleHandler.AppModule):
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self._tabIndex = -1
@@ -445,8 +456,13 @@ class AppModule(appModuleHandler.AppModule):
 			if not _is_target_object(obj):
 				return
 			if isinstance(obj, UIAObject):
-				if RuneWindowObject not in clsList:
-					clsList.insert(0, RuneWindowObject)
+				try:
+					isRootWindow = obj.role == controlTypes.Role.WINDOW
+				except Exception:
+					isRootWindow = False
+				overlay = RuneRootObject if isRootWindow else RuneWindowObject
+				if overlay not in clsList:
+					clsList.insert(0, overlay)
 			elif RunePointRedirectMixin not in clsList:
 				clsList.insert(0, RunePointRedirectMixin)
 		except Exception:
@@ -467,18 +483,23 @@ class AppModule(appModuleHandler.AppModule):
 	def script_focusEntryField(self, gesture):
 		self.focusEntryField(gesture)
 
-	def moveMessage(self, direction, gesture):
+	def moveMessage(self, direction, gesture, force=False, windowHandle=None):
 		try:
 			focus = api.getFocusObject()
-			if (
-				focus is None
-				or not _is_target_object(focus)
-				or _focus_is_editable(focus)
-				or _focus_in_overlay(focus)
-			):
+			if windowHandle is None:
+				if (
+					focus is None
+					or not _is_target_object(focus)
+					or (not force and _focus_is_editable(focus))
+					or _focus_in_overlay(focus)
+				):
+					gesture.send()
+					return
+				windowHandle = focus.windowHandle
+			elif not _is_target_window(windowHandle):
 				gesture.send()
 				return
-			window_handle = focus.windowHandle
+			window_handle = windowHandle
 			items = _get_items(window_handle)
 			if navigation.has_overlay(items):
 				gesture.send()
@@ -487,7 +508,7 @@ class AppModule(appModuleHandler.AppModule):
 			if not messages:
 				self.moveTabStop(direction, gesture)
 				return
-			focus_key = _focus_key(focus)
+			focus_key = _focus_key(focus) if focus is not None and _is_target_object(focus) else None
 			if focus_key is not None and focus_key == self._messageKey and self._messageIndex >= 0:
 				next_index = navigation.next_index(self._messageIndex, direction, len(messages))
 			else:
