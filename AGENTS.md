@@ -120,15 +120,24 @@ and blocks automation.
   selection is set (`setSelection`), otherwise Enter activates block 0 (the
   OpenCode menu button). `script_disablePassThrough` leaves input mode and
   forwards Escape to OpenCode after the mode switch.
-- Streaming: `stream.py` polls every 0.4 s on `UIAHandler.handler.MTAThreadQueue`.
+- Streaming: UIA event handlers were tested with temporary diagnostics
+  (`event_nameChange`, `event_textChange`, `event_valueChange`,
+  `event_stateChange`, `event_liveRegionChange`, notifications); OpenCode
+  2.6.6 emitted only a shell `UIA_notification`, not streaming or thought
+  events, so the polling watcher is required. `stream.py` polls every 0.4 s on
+  `UIAHandler.handler.MTAThreadQueue`.
   First snapshot is a silent baseline; it expands the latest collapsed
   reasoning trigger only when a status is active. New thought triggers are
   expanded once via `UIA_ExpandCollapsePatternId` (10005). Thought containers
   are `th-msg_*` with `trigger` button names starting "Thought"; assistant
   containers match `^t-msg_[A-Za-z0-9]+-\d+$`; text blocks match `^b\d+$`.
   Statuses are visible `aid=a` text items inside `status*` groups, announced
-  individually when newly appearing. Speech runs on the main thread only when
-  the foreground process is the OpenCode process.
+  individually when newly appearing; a new reasoning container announces
+  Thinking if the status set does not already include it. When a container ID
+  is replaced, text that starts with the removed container's text is treated
+  as a continuation and only the delta is spoken, preventing duplicate
+  message reading. Speech runs on the main thread only when the foreground
+  process is the OpenCode process.
 - Menus/popups: UIA menus are visible while the OpenCode application menu is
   open (`popup-menu`, `popup-item-app-menu-*`); existing `has_overlay` keeps
   message navigation native then and browse mode inherits NVDA focus mode.

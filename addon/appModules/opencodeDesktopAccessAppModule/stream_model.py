@@ -144,6 +144,7 @@ class StreamTracker:
 		self.reasoning = {}
 		self.assistant = {}
 		self.expandRequested = set()
+		self.thinkingAnnounced = set()
 
 	def process(self, snapshot):
 		announcements = []
@@ -178,17 +179,40 @@ class StreamTracker:
 		self.statuses = set(statuses)
 
 		seen_reasoning = set()
+		removed_reasoning_texts = [
+			text
+			for old_id, text in self.reasoning.items()
+			if old_id not in {entry["id"] for entry in reasoning_list} and text
+		]
 		for entry in reasoning_list:
 			entry_id = entry["id"]
 			seen_reasoning.add(entry_id)
 			text = entry.get("text") or ""
 			if entry_id not in self.reasoning:
-				self.reasoning[entry_id] = text
-				if text:
-					announcements.append(("thought", text))
-				elif entry.get("triggerName") and entry_id not in self.expandRequested:
-					self.expandRequested.add(entry_id)
-					expand.append(entry_id)
+				continuation = None
+				for old_text in removed_reasoning_texts:
+					if old_text and text.startswith(old_text):
+						continuation = old_text
+						break
+				if continuation is None and text:
+					if any(text == old_text for old_text in self.reasoning.values()):
+						continuation = text
+				if continuation is not None:
+					delta = _delta(continuation, text)
+					self.reasoning[entry_id] = text
+					if delta:
+						announcements.append(("thought", delta))
+				else:
+					self.reasoning[entry_id] = text
+					if entry_id not in self.thinkingAnnounced:
+						self.thinkingAnnounced.add(entry_id)
+						if "Thinking" not in statuses:
+							announcements.append(("status", "Thinking"))
+					if text:
+						announcements.append(("thought", text))
+					elif entry.get("triggerName") and entry_id not in self.expandRequested:
+						self.expandRequested.add(entry_id)
+						expand.append(entry_id)
 				continue
 			old = self.reasoning[entry_id]
 			if text != old:
@@ -208,14 +232,33 @@ class StreamTracker:
 				del self.reasoning[old_id]
 
 		seen_assistant = set()
+		removed_assistant_texts = [
+			text
+			for old_id, text in self.assistant.items()
+			if old_id not in {entry["id"] for entry in assistant_list} and text
+		]
 		for entry in assistant_list:
 			entry_id = entry["id"]
 			seen_assistant.add(entry_id)
 			text = entry.get("text") or ""
 			if entry_id not in self.assistant:
-				self.assistant[entry_id] = text
-				if text:
-					announcements.append(("response", text))
+				continuation = None
+				for old_text in removed_assistant_texts:
+					if old_text and text.startswith(old_text):
+						continuation = old_text
+						break
+				if continuation is None and text:
+					if any(text == old_text for old_text in self.assistant.values()):
+						continuation = text
+				if continuation is not None:
+					delta = _delta(continuation, text)
+					self.assistant[entry_id] = text
+					if delta:
+						announcements.append(("response", delta))
+				else:
+					self.assistant[entry_id] = text
+					if text:
+						announcements.append(("response", text))
 				continue
 			old = self.assistant[entry_id]
 			if text != old:

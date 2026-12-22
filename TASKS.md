@@ -2,6 +2,15 @@
 
 ## Done
 
+- 2026-12-22: Tested UIA event handlers for streaming; OpenCode Desktop 2.6.6
+  emitted only a shell `UIA_notification` event, so the polling watcher stays.
+  Fixed duplicate message reading on replaced containers by continuation
+  matching against removed container text, and announce "Thinking" when a new
+  reasoning block appears even if the status bar says Working. Added
+  regression tests; 34 tests pass. Package `OpenCodeDesktopNVDA-0.2.0.nvda-addon`,
+  28322 bytes, SHA256
+  `c56f1bfe5026fd72522323d9834cd9e7287e32bc1f185f5a1e3925681646b392`.
+
 - 2026-12-22: Added streaming watcher (`stream.py`, `stream_model.py`) started
   by the browse interceptor. Polls UIA every 0.4 s, takes a silent baseline,
   announces new individual status labels (Thinking, Working, Waiting for

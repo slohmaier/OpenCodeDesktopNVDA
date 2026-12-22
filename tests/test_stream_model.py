@@ -90,6 +90,7 @@ def test_new_collapsed_thought_requests_expand_then_speaks_delta():
 	tracker = stream_model.StreamTracker()
 	tracker.process(snapshot([]))
 	outcome = tracker.process(snapshot(reasoning_items("th-msg_a-0", blocks=())))
+	assert outcome["announcements"] == [("status", "Thinking")]
 	assert outcome["expand"] == ["th-msg_a-0"]
 	outcome = tracker.process(snapshot(reasoning_items("th-msg_a-0", blocks=("We need",))))
 	assert outcome["announcements"] == [("thought", "We need")]
@@ -117,3 +118,16 @@ def test_assistant_streaming_announces_only_new_text():
 		),
 	)
 	assert outcome["announcements"] == [("response", "world")]
+
+
+def test_replaced_container_does_not_repeat_text():
+	tracker = stream_model.StreamTracker()
+	tracker.process(snapshot(assistant_items("t-msg_a-0", blocks=("Hello",), top=400, order=30)))
+	outcome = tracker.process(
+		snapshot(assistant_items("t-msg_b-0", blocks=("Hello world",), top=400, order=30)),
+	)
+	assert outcome["announcements"] == [("response", "world")]
+	outcome = tracker.process(
+		snapshot(assistant_items("t-msg_c-0", blocks=("Hello world",), top=400, order=30)),
+	)
+	assert outcome["announcements"] == []

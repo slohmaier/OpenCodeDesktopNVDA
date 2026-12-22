@@ -25,10 +25,12 @@ I built this add-on for two main reasons:
   single-letter navigation such as `b` works again.
 - Streaming announcements: while OpenCode Desktop is the foreground window,
   new status labels such as Thinking, Working and Waiting for shell are
-  announced as they appear, new thought blocks are expanded and their
+  announced as they appear, a new reasoning block announces Thinking even if
+  the status bar says Working, new thought blocks are expanded and their
   reasoning text is spoken as it streams, and newly appended assistant
-  response text is spoken as it arrives. Updates are ignored while another
-  application is focused and the baseline is updated silently.
+  response text is spoken as it arrives. Replaced UIA containers are treated
+  as continuations so the same text is not read twice. Updates are ignored
+  while another application is focused and the baseline is updated silently.
 - Mouse Echo: moving the mouse or using touch exploration over message text
   reads the text under the pointer, respecting NVDA's configured Mouse Echo
   text unit.
