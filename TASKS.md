@@ -7,9 +7,11 @@
   Fixed duplicate message reading on replaced containers by continuation
   matching against removed container text, and announce "Thinking" when a new
   reasoning block appears even if the status bar says Working. Added
-  regression tests; 34 tests pass. Package `OpenCodeDesktopNVDA-0.2.0.nvda-addon`,
-  28322 bytes, SHA256
-  `c56f1bfe5026fd72522323d9834cd9e7287e32bc1f185f5a1e3925681646b392`.
+  regression tests; 34 tests pass. README special-handling audit completed:
+  touch exploration path, watcher rationale, Thinking/duplicate handling and
+  menu/single-Alt limitation documented. Package
+  `OpenCodeDesktopNVDA-0.2.0.nvda-addon`, 28848 bytes, SHA256
+  `001e2b946caf2cfc09847dda1808259f3c3a1172538a7b0d471783b1856c2521`.
 
 - 2026-12-22: Added streaming watcher (`stream.py`, `stream_model.py`) started
   by the browse interceptor. Polls UIA every 0.4 s, takes a silent baseline,

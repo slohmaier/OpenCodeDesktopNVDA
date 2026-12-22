@@ -76,10 +76,12 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
   add-on resolves the pointer position against the named UIA elements using
   their bounding rectangles and speaks text through NVDA Mouse Echo. Paragraph
   is exact; line, word and character are estimated from line rectangles.
+  Touch exploration uses the same Mouse Echo path, so exploring the window by
+  touch reads the text under the finger.
 - Window under pointer without UIA: on OpenCode Desktop 2.6.6 NVDA resolves the
   window under the pointer as an IAccessible `Groupbox`. A point-redirect
   overlay redirects such objects into the named UIA tree elements so Mouse
-  Echo still works.
+  Echo still works for both mouse and touch exploration.
 - Typing echo: the OpenCode prompt and search fields are UIA ComboBox controls.
   The add-on reports them with `State.EDITABLE` so NVDA's edit-controls-only
   typing echo speaks typed characters.
@@ -96,18 +98,26 @@ gaps that NVDA does not handle by itself. This add-on contains these workarounds
 - Complete messages in browse mode: `m` and `Shift+m` use the add-on's message
   grouping directly instead of relying on the focused object, so they work
   while browsing.
-- Streaming watcher: a background UIA watcher polls the OpenCode tree while the
-  app is running. It tracks visible status texts inside the status container,
-  automatically expands collapsed "Thought" triggers for new reasoning blocks
-  via UIA ExpandCollapsePattern so the thought text becomes available, diffs
-  thought and assistant response blocks by container ID, and speaks only the
-  appended text. The first snapshot after startup is a silent baseline, so
-  existing history is not replayed; history is also skipped when OpenCode is
-  not in the foreground.
+- Streaming watcher: OpenCode Desktop's UIA provider does not emit name,
+  text-change or live-region events for streaming content, so a background UIA
+  watcher polls the OpenCode tree while the app is running. It tracks visible
+  status texts inside the status container and announces each new label such
+  as Thinking, Working or Waiting for shell. When a new reasoning block
+  appears, it announces Thinking even if the status bar says Working, expands
+  the collapsed "Thought" trigger via UIA ExpandCollapsePattern so the
+  reasoning text becomes available, and speaks the thought text as it grows.
+  It also diffs assistant response blocks by container ID and speaks only the
+  appended text. When OpenCode replaces a container ID, the new text is matched
+  against the removed container's text and treated as a continuation, so a
+  message is not read twice. The first snapshot after startup is a silent
+  baseline, so existing history is not replayed; updates are also skipped
+  while OpenCode is not in the foreground and the baseline is updated silently.
 - Native overlays: when menus, dialogs or popups are open, the add-on falls
   back to native handling and does not hijack Tab or point navigation. The
-  OpenCode application menu is reachable as the "OpenCode menu" button via
-  browse-mode button navigation (`b`).
+  OpenCode application menu is a custom top-left "OpenCode menu" button, not a
+  standard Win32 menu bar; a single Alt does not open it in OpenCode Desktop
+  and NVDA cannot bind lone modifier gestures as scripts. Reach it with
+  browse-mode button navigation (`b`) or the app's own shortcuts.
 
 ## Repository and releases
 
